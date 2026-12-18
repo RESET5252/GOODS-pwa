@@ -2,11 +2,11 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GOODS - 개인 구매 품목 및 자산 관리</title>
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#4f46e5">
-    <link rel="apple-touch-icon" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./icon-192.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -393,7 +393,7 @@
                     </div>
                     <p id="scriptSyncStatusText" class="text-[11px] text-slate-400 dark:text-slate-500"></p>
                     <p id="persistentWarningText" class="text-[11px] text-amber-600 dark:text-amber-400 leading-relaxed">
-                        ※ 미리보기/임시 브라우저 환경에서는 창을 닫았다 열 때 저장소(localStorage)가 초기화되어 138개 기본값으로 돌아갈 수 있습니다. 불러온 161개 항목은 [시트 붙여넣기용 복사] 또는 [CSV 파일 다운로드]로 바로 백업해 두세요.
+                        ※ 미리보기/임시 브라우저 환경에서는 창을 닫았다 열 때 저장소(localStorage)가 초기화되어 기본 샘플 데이터(138개)로 돌아갈 수 있습니다. 그 상태에서 [앱 변경사항 시트에 반영]을 누르면 시트 내용이 샘플 데이터로 덮어써지니, 먼저 [시트에서 불러오기]를 하고 [시트 붙여넣기용 복사] 또는 [CSV 파일 다운로드]로 백업해 두세요.
                     </p>
                 </div>
 
@@ -427,6 +427,18 @@
         const STORAGE_KEY_SCRIPT_URL = 'GOODS_APP_SCRIPT_URL_V1';
 
         const DEFAULT_TABS = ['컴퓨터', 'IT', '자전거', 'CAR', '핸드폰', '기타'];
+
+        // localStorage 접근이 막힌 환경(시크릿/샌드박스)에서도 앱이 멈추지 않도록 보호하는 헬퍼
+        function safeGet(key) {
+            try { return localStorage.getItem(key); } catch (e) { return null; }
+        }
+        function safeSet(key, val) {
+            try { localStorage.setItem(key, val); return true; } catch (e) { return false; }
+        }
+        // onclick="..." 속성 안에 문자열 인자를 안전하게 넣기 위한 헬퍼 (따옴표가 들어간 이름도 안전)
+        function jsArg(v) {
+            return escapeHtml(JSON.stringify(String(v)));
+        }
 
         // 실제 'GOODS' 스프레드시트의 '컴퓨터' 탭 138개 전체 데이터 (누락 없음)
         const DEFAULT_ITEMS = [
@@ -576,8 +588,8 @@
             { id: 'c115', tab: '컴퓨터', date: '2026-05-27', subCategory: 'S/W', name: '007 first light', price: -50000, foreignPrice: '', vendor: '퀘이사존', detail: '그래픽카드 쿠폰 5만원에 판매', status: 'Me', note: '' },
             { id: 'c116', tab: '컴퓨터', date: '2026-05-10', subCategory: '', name: '붉은사막', price: 40000, foreignPrice: '', vendor: '퀘이사존', detail: '쿠폰 거래 (퀘이사존 - 사발면발사)', status: 'Me', note: '' },
             { id: 'c117', tab: '컴퓨터', date: '2025-11-25', subCategory: '', name: 'Detroit: Become Human', price: 7980, foreignPrice: '', vendor: '에픽게임즈', detail: '', status: 'Me', note: '' },
-            { id: 'c118', tab: '컴퓨터', date: '2025-02-23', subCategory: '', name: '3D Mark', price: 7800, foreignPrice: '', vendor: '그린맨게이밍', detail: '50% 할인가, HT-6FF4-F2T9-KC6V 이 코드는 무엇인가?', status: 'Me', note: '' },
-            { id: 'c119', tab: '컴퓨터', date: '2025-01-28', subCategory: '', name: '애드가드(가족 평생 이용권 9대)', price: 29955, foreignPrice: '$19.97', vendor: '스택소셜', detail: '$19.97에 할인 H9Z3RBSM15TMFPRB', status: 'Me', note: '' },
+            { id: 'c118', tab: '컴퓨터', date: '2025-02-23', subCategory: '', name: '3D Mark', price: 7800, foreignPrice: '', vendor: '그린맨게이밍', detail: '50% 할인가 (라이선스 코드는 보안상 제거함)', status: 'Me', note: '' },
+            { id: 'c119', tab: '컴퓨터', date: '2025-01-28', subCategory: '', name: '애드가드(가족 평생 이용권 9대)', price: 29955, foreignPrice: '$19.97', vendor: '스택소셜', detail: '$19.97에 할인 (라이선스 코드는 보안상 제거함)', status: 'Me', note: '' },
             { id: 'c120', tab: '컴퓨터', date: '2025-01-11', subCategory: '', name: '윈도우11홈 FPP+오피스2024 홈 카드 패키지', price: 185760, foreignPrice: '', vendor: '하이마트몰', detail: '삼성카드 10% 추가 외 쿠폰 적용 (인텍앤컴퍼니)', status: 'Me', note: '' },
             { id: 'c121', tab: '컴퓨터', date: '2023-12-13', subCategory: '', name: '몬스터헌터 아이스본', price: 23000, foreignPrice: '', vendor: 'steam', detail: 'Monster Hunter: World, Iceborne Master Edition', status: 'Me', note: '' },
             { id: 'c122', tab: '컴퓨터', date: '2022-02-26', subCategory: '', name: '사이버펑크 2077', price: 22000, foreignPrice: '', vendor: '에픽게임즈', detail: '', status: 'Me', note: '' },
@@ -617,14 +629,14 @@
         // =========================================================================
         function initApp() {
             // 테마 로드
-            const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
+            const savedTheme = safeGet(STORAGE_KEY_THEME);
             if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                 document.documentElement.classList.add('dark');
             }
 
             // 탭 목록 로드
             try {
-                const savedTabs = JSON.parse(localStorage.getItem(STORAGE_KEY_TABS));
+                const savedTabs = JSON.parse(safeGet(STORAGE_KEY_TABS));
                 tabs = Array.isArray(savedTabs) && savedTabs.length > 0 ? savedTabs : [...DEFAULT_TABS];
             } catch (e) {
                 tabs = [...DEFAULT_TABS];
@@ -632,7 +644,7 @@
 
             // 품목 데이터 로드
             try {
-                const savedItems = JSON.parse(localStorage.getItem(STORAGE_KEY_DATA));
+                const savedItems = JSON.parse(safeGet(STORAGE_KEY_DATA));
                 items = Array.isArray(savedItems) && savedItems.length > 0 ? savedItems : [...DEFAULT_ITEMS];
             } catch (e) {
                 items = [...DEFAULT_ITEMS];
@@ -673,6 +685,13 @@
             const diffDays = (now - purchased) / (1000 * 60 * 60 * 24);
             if (diffDays < 0) return 0;
             return Math.round((diffDays / 365.25) * 10) / 10;
+        }
+
+        // 구글 시트에서 복사한 날짜("2026. 3. 16", "2026/3/16" 등)를 input[type=date]가 읽는 yyyy-MM-dd로 변환
+        function normalizeDateStr(raw) {
+            const m = String(raw || '').trim().match(/^(\d{4})[.\-\/\s]+(\d{1,2})[.\-\/\s]+(\d{1,2})\.?$/);
+            if (!m) return String(raw || '').trim();
+            return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
         }
 
         function formatPrice(price) {
@@ -735,14 +754,14 @@
                 const isActive = tabName === activeTab;
                 const count = items.filter(i => i.tab === tabName).length;
                 return `
-                    <button onclick="selectTab('${escapeHtml(tabName)}')"
+                    <button onclick="selectTab(${jsArg(tabName)})"
                         class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 ${
                             isActive
                                 ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/30'
                                 : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
                         }">
                         <span>${escapeHtml(tabName)}</span>
-                        <span class="text-[10px] px-1.5 py-0.2 rounded-full ${
+                        <span class="text-[10px] px-1.5 py-0.5 rounded-full ${
                             isActive ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
                         }">${count}</span>
                     </button>
@@ -798,7 +817,7 @@
                 const isSelected = activeStatusFilter === st;
                 const count = st === '전체' ? tabItems.length : (statusCounts[st] || 0);
                 return `
-                    <button onclick="selectStatusFilter('${escapeHtml(st)}')"
+                    <button onclick="selectStatusFilter(${jsArg(st)})"
                         class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
                             isSelected
                                 ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
@@ -832,7 +851,7 @@
                 const isSelected = activeSubCategory === sub;
                 const count = sub === '전체' ? tabItems.length : (subCounts[sub] || 0);
                 return `
-                    <button onclick="selectSubCategory('${escapeHtml(sub)}')"
+                    <button onclick="selectSubCategory(${jsArg(sub)})"
                         class="px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition ${
                             isSelected
                                 ? 'bg-indigo-600 text-white'
@@ -944,8 +963,8 @@
                 const stMeta = getStatusMeta(it.status);
                 const tenureText = it.tenureYears !== null ? `${it.tenureYears.toFixed(1)}년` : '-';
                 return `
-                    <article onclick="openItemModal('${escapeHtml(it.id)}')"
-                        class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-600 rounded-2xl p-4 shadow-xs transition cursor-pointer active:scale-[0.99]">
+                    <article onclick="openItemModal(${jsArg(it.id)})"
+                        class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-600 rounded-2xl p-4 shadow-sm transition cursor-pointer active:scale-[0.99]">
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
@@ -1141,7 +1160,7 @@
                             <span class="text-xs text-slate-500 dark:text-slate-400">${cnt}개 품목</span>
                         </div>
                         ${canDelete
-                            ? `<button onclick="deleteTab('${escapeHtml(t)}')" class="text-xs font-bold text-rose-600 hover:underline">삭제</button>`
+                            ? `<button onclick="deleteTab(${jsArg(t)})" class="text-xs font-bold text-rose-600 hover:underline">삭제</button>`
                             : `<span class="text-[11px] text-slate-400">${cnt > 0 ? '품목 보유중' : '기본 탭'}</span>`
                         }
                     </div>
@@ -1192,7 +1211,7 @@
         function openSyncModal() {
             document.getElementById('syncCurrentTabLabel').textContent = activeTab;
             document.getElementById('pasteTsvArea').value = '';
-            const savedUrl = localStorage.getItem(STORAGE_KEY_SCRIPT_URL) || '';
+            const savedUrl = safeGet(STORAGE_KEY_SCRIPT_URL) || '';
             document.getElementById('appsScriptUrlInput').value = savedUrl;
             document.getElementById('syncModal').classList.remove('hidden');
         }
@@ -1252,7 +1271,7 @@
                     return;
                 }
 
-                const dateStr = cols[0] || '';
+                const dateStr = normalizeDateStr(cols[0] || '');
                 const explicitSub = cols[1] || '';
                 if (explicitSub) lastSub = explicitSub;
                 const name = cols[2] || cols[1] || '';
@@ -1382,7 +1401,7 @@
                 showToast('올바른 Google Apps Script 웹 앱 URL(https://script.google.com/...)을 입력해 주세요.');
                 return;
             }
-            localStorage.setItem(STORAGE_KEY_SCRIPT_URL, url);
+            safeSet(STORAGE_KEY_SCRIPT_URL, url);
             document.getElementById('scriptSyncStatusText').textContent = '웹 앱 URL이 저장되었습니다. 이제 불러오기 및 반영이 가능합니다.';
             showToast('Google Apps Script 웹 앱 URL이 저장되었습니다.');
         }
@@ -1506,12 +1525,12 @@ function doPost(e) {
         }
 
         async function pullFromGoogleSheet() {
-            const url = (localStorage.getItem(STORAGE_KEY_SCRIPT_URL) || document.getElementById('appsScriptUrlInput').value || '').trim();
+            const url = (safeGet(STORAGE_KEY_SCRIPT_URL) || document.getElementById('appsScriptUrlInput').value || '').trim();
             if (!url) {
                 showToast('먼저 Google Apps Script 웹 앱 URL을 입력하고 저장해 주세요.');
                 return;
             }
-            localStorage.setItem(STORAGE_KEY_SCRIPT_URL, url);
+            safeSet(STORAGE_KEY_SCRIPT_URL, url);
             document.getElementById('scriptSyncStatusText').textContent = '시트에서 데이터를 불러오는 중...';
 
             try {
@@ -1554,12 +1573,16 @@ function doPost(e) {
         }
 
         async function pushToGoogleSheet() {
-            const url = (localStorage.getItem(STORAGE_KEY_SCRIPT_URL) || document.getElementById('appsScriptUrlInput').value || '').trim();
+            const url = (safeGet(STORAGE_KEY_SCRIPT_URL) || document.getElementById('appsScriptUrlInput').value || '').trim();
             if (!url) {
                 showToast('먼저 Google Apps Script 웹 앱 URL을 입력하고 저장해 주세요.');
                 return;
             }
-            localStorage.setItem(STORAGE_KEY_SCRIPT_URL, url);
+            // 시트의 해당 탭 내용을 통째로 덮어쓰는 동작이라 실행 전에 한 번 확인
+            if (!window.confirm(`현재 앱의 ${items.length}개 품목으로 GOODS 시트의 내용을 덮어씁니다.\n(시트에서 먼저 불러오지 않았다면 기존 시트 데이터가 사라질 수 있습니다.)\n\n계속할까요?`)) {
+                return;
+            }
+            safeSet(STORAGE_KEY_SCRIPT_URL, url);
             document.getElementById('scriptSyncStatusText').textContent = '앱 변경사항을 시트에 반영하는 중...';
 
             try {
