@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GOODS - 개인 구매 품목 및 자산 관리</title>
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#4f46e5">
+    <link rel="apple-touch-icon" href="./manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 스크롤바 숨김 처리 (가로 스크롤 탭용) */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* 모바일 터치 하이라이트 제거 */
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+            overscroll-behavior-y: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen pb-24 transition-colors duration-200">
+
+    <!-- 상단 고정 헤더 -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+        <div class="max-w-3xl mx-auto px-4 pt-3 pb-2">
+            <!-- 타이틀 & 액션 버튼 -->
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-extrabold text-lg shadow-sm shadow-indigo-500/30">
+                        G
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <h1 class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">GOODS</h1>
+                            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60">SHEET SYNC</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">스마트 구매·보유 자산 트래커</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <!-- 시트 가져오기/내보내기 버튼 -->
+                    <button onclick="openSyncModal()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5 text-xs font-semibold" title="스프레드시트 복사/붙여넣기 및 CSV 연동">
+                        <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <span class="hidden sm:inline">시트 연동</span>
+                    </button>
+
+                    <!-- 다크모드 토글 -->
+                    <button onclick="toggleDarkMode()" id="themeToggleBtn" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition" title="화면 테마 변경">
+                        <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                        </svg>
+                        <svg id="moonIcon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 상단 메인 카테고리 탭 (스프레드시트 시트 탭 구조) -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="categoryTabsContainer">
+                <!-- 자바스크립트로 동적 렌더링 -->
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 컨테이너 -->
+    <main class="max-w-3xl mx-auto px-4 pt-4 space-y-4">
+
+        <!-- 검색 및 정렬 컨트롤 -->
+        <section class="space-y-2.5">
+            <div class="flex gap-2">
+                <div class="relative flex-1">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <input type="text" id="searchInput" oninput="renderItems()" placeholder="품명, 모델명, 구매처 검색..." class="w-full pl-9 pr-8 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                    <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+
+                <select id="sortSelect" onchange="renderItems()" class="px-3 py-2.5 text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-700 dark:text-slate-200">
+                    <option value="sheet">시트순 (기본)</option>
+                    <option value="newest">최신 구매순</option>
+                    <option value="oldest">오래된순</option>
+                    <option value="priceDesc">고가순</option>
+                    <option value="priceAsc">저가순</option>
+                </select>
+            </div>
+
+            <!-- 상태/사용자 필터 칩 & 판매/폐기 제외 토글 -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1" id="statusFilterContainer">
+                    <!-- 동적 생성 -->
+                </div>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer shrink-0 select-none">
+                    <input type="checkbox" id="activeOnlyToggle" onchange="renderApp()" class="rounded text-indigo-600 focus:ring-indigo-500">
+                    <span>판매·폐기 제외</span>
+                </label>
+            </div>
+
+            <!-- 세부 카테고리 필터 칩 (CPU, Board, RAM, VGA...) -->
+            <div class="flex flex-wrap items-center gap-1.5 py-0.5" id="subCategoryFilterContainer">
+                <!-- 동적 생성 -->
+            </div>
+        </section>
+
+        <!-- 품목 리스트 영역 -->
+        <section id="itemsListContainer" class="space-y-3">
+            <!-- 카드 리스트 렌더링 -->
+        </section>
+
+    </main>
+
+    <!-- 하단 플로팅 추가 버튼 (모바일 한 손 조작 최적화) -->
+    <div class="fixed bottom-5 right-5 z-30 flex items-center gap-2">
+        <button onclick="openItemModal()" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold px-5 py-3.5 rounded-2xl shadow-xl shadow-indigo-600/30 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
+            </svg>
+            <span class="text-sm">품목 추가</span>
+        </button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 모달 1: 품목 추가 / 수정 모달 -->
+    <!-- ===================================================================== -->
+    <div id="itemModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[92vh] flex flex-col overflow-hidden">
+            <!-- 모달 헤더 -->
+            <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <h2 id="itemModalTitle" class="text-base font-extrabold text-slate-900 dark:text-white">새 품목 등록</h2>
+                    <span id="itemModalTabBadge" class="text-xs font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">컴퓨터</span>
+                </div>
+                <button onclick="closeItemModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- 모달 본문 (스크롤 영역) -->
+            <form id="itemForm" onsubmit="saveItem(event)" class="p-5 overflow-y-auto space-y-4">
+                <input type="hidden" id="editItemId">
+
+                <!-- 1행: 탭 선택 & 구매일 -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">카테고리 (탭)</label>
+                        <select id="formTab" onchange="updateFormSubCategoryDatalist()" class="w-full px-3 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium">
+                            <!-- 동적 옵션 -->
+                        </select>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-xs font-semibold text-slate-600 dark:text-slate-400">구매일</label>
+                            <span id="previewTenure" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400">보유 0.0년</span>
+                        </div>
+                        <input type="date" id="formDate" required oninput="updateTenurePreview()" class="w-full px-3 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+
+                <!-- 2행: 세부 카테고리 & 상태/사용자 -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">세부 카테고리</label>
+                        <input type="text" id="formSubCategory" list="subCategorySuggestions" placeholder="예: CPU, VGA, 키보드" class="w-full px-3 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <datalist id="subCategorySuggestions"></datalist>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">상태 / 사용자</label>
+                        <input type="text" id="formStatus" list="statusSuggestions" placeholder="Me, 재이, 보관, 판매..." class="w-full px-3 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <datalist id="statusSuggestions">
+                            <option value="Me">
+                            <option value="재이">
+                            <option value="연경">
+                            <option value="장인">
+                            <option value="와이프">
+                            <option value="보관">
+                            <option value="판매">
+                            <option value="폐기">
+                        </datalist>
+                    </div>
+                </div>
+
+                <!-- 3행: 품명 -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">품명 (제품명) <span class="text-rose-500">*</span></label>
+                    <input type="text" id="formName" required placeholder="예: AMD 라이젠5 9600X" class="w-full px-3 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium">
+                </div>
+
+                <!-- 4행: 가격(원) & 직구가격 -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">가격 (원화, 마이너스 가능)</label>
+                        <input type="number" id="formPrice" step="1" placeholder="예: 250000 또는 -50000" class="w-full px-3 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">직구가격 (선택)</label>
+                        <input type="text" id="formForeignPrice" placeholder="예: $120.20, ¥103" class="w-full px-3 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+
+                <!-- 5행: 구매처 -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">구매처</label>
+                    <input type="text" id="formVendor" list="vendorSuggestions" placeholder="예: 알리, 컴퓨존, 네이버, 스웨그키, 중고거래" class="w-full px-3 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <datalist id="vendorSuggestions">
+                        <option value="알리">
+                        <option value="컴퓨존">
+                        <option value="네이버">
+                        <option value="지마켓">
+                        <option value="티몬">
+                        <option value="11번가">
+                        <option value="스웨그키">
+                        <option value="타오바오">
+                        <option value="패넷">
+                        <option value="중고거래">
+                    </datalist>
+                </div>
+
+                <!-- 6행: 상세/모델명 -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">상세 / 모델명 (스펙, 할인내역, 보증)</label>
+                    <input type="text" id="formDetail" placeholder="예: 32GB(16Gx2) CL30, 카드할인 적용" class="w-full px-3 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <!-- 버튼 영역 -->
+                <div class="pt-2 flex items-center gap-2">
+                    <button type="button" id="deleteItemBtn" onclick="deleteCurrentItem()" class="hidden px-4 py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 dark:text-rose-400 text-sm font-bold transition">
+                        삭제
+                    </button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-md shadow-indigo-500/20 transition">
+                        저장하기
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 모달 2: 새 카테고리(탭) 추가 및 관리 모달 -->
+    <!-- ===================================================================== -->
+    <div id="tabModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <h2 class="text-base font-extrabold">카테고리(탭) 추가 및 관리</h2>
+                <button onclick="closeTabModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">새 시트 탭 이름 추가</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="newTabNameInput" placeholder="예: 가전, 가족, 캠핑, 카메라" class="flex-1 px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button onclick="addNewTab()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold whitespace-nowrap">
+                            추가
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2">현재 등록된 탭 목록</p>
+                    <div id="manageTabsList" class="space-y-1.5 max-h-60 overflow-y-auto">
+                        <!-- 탭 목록 동적 생성 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 모달 3: 구글 스프레드시트 복사·붙여넣기 및 CSV 연동 모달 -->
+    <!-- ===================================================================== -->
+    <div id="syncModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[92vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-extrabold">GOODS 스프레드시트 연동</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">구글 시트 복사·붙여넣기(TSV) 및 CSV 백업</p>
+                </div>
+                <button onclick="closeSyncModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-5">
+                <!-- 영역 1: 시트에서 복사해 붙여넣기 -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold text-slate-700 dark:text-slate-200">1. [PC 권장] 구글 시트 셀 범위 붙여넣기 → 현재 탭(<span id="syncCurrentTabLabel" class="text-indigo-600 dark:text-indigo-400">컴퓨터</span>)에 추가</label>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed bg-slate-50 dark:bg-slate-800/70 p-2.5 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
+                        💡 현재 내장된 연동은 <strong>클립보드 복사·붙여넣기(TSV) 및 CSV 백업</strong> 방식이라 PC에서 쓰기 편하며, 브라우저별 저장소로 동작합니다. 폰과 시트 간 직접 반영이 필요하면 Google Apps Script 웹 앱 API를 연결해 구성하는 것이 좋습니다.<br>
+                        구글 시트에서 <code class="text-indigo-600 dark:text-indigo-400 font-semibold">[구매일 | 세부카테고리 | 품명 | 가격 | 직구가격 | 보유기간 | 구매처 | 상세/모델명 | 상태]</code> 범위를 복사(Ctrl+C)해 붙여넣으세요. <strong>세부 카테고리가 빈칸인 하위 행은 자동으로 위 행의 세부 카테고리를 상속</strong>받습니다.
+                    </p>
+                    <textarea id="pasteTsvArea" rows="4" placeholder="여기에 스프레드시트에서 복사한 행 내용을 붙여넣기(Ctrl+V) 하세요..." class="w-full p-3 text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
+                            <input type="checkbox" id="replaceTabOnPaste" class="rounded text-indigo-600">
+                            <span>기존 탭 데이터 덮어쓰기 (체크 해제 시 아래에 추가)</span>
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <button onclick="deduplicateCurrentTab()" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/50 dark:hover:bg-amber-900 text-amber-800 dark:text-amber-200 text-xs font-bold transition">
+                                중복 항목 정리
+                            </button>
+                            <button onclick="importFromPastedTsv()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
+                                데이터 가져오기
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="border-slate-200 dark:border-slate-800">
+
+                <!-- 영역 2: 시트로 내보내기 -->
+                <div class="space-y-2.5">
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-200">2. 현재 데이터를 스프레드시트 / CSV로 내보내기</label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="copyTabToClipboardTsv()" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200 transition">
+                            <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                            <span>시트 붙여넣기용 복사</span>
+                        </button>
+                        <button onclick="downloadCsv()" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200 transition">
+                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            <span>CSV 파일 다운로드</span>
+                        </button>
+                    </div>
+                </div>
+
+                <hr class="border-slate-200 dark:border-slate-800">
+
+                <!-- 영역 3: Google Apps Script 웹 앱 URL 연결 (폰 ↔ PC ↔ GOODS 시트 동기화) -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold text-slate-700 dark:text-slate-200">3. Google Apps Script 웹 앱 URL 연결 (폰·PC 시트 동기화)</label>
+                        <button onclick="copyAppsScriptTemplate()" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 dark:hover:bg-indigo-900 text-indigo-600 dark:text-indigo-300 text-[11px] font-bold transition">
+                            Apps Script 코드 복사
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed bg-indigo-50/60 dark:bg-indigo-950/30 p-2.5 rounded-xl border border-indigo-200/60 dark:border-indigo-800/50">
+                        <strong>[Apps Script 코드 복사]</strong>를 눌러 복사한 코드를 <strong>GOODS 시트 → 확장 프로그램 → Apps Script</strong>에 붙여넣고, <strong>배포 → 새 배포 → 웹 앱(액세스 권한: 나 또는 모든 사용자)</strong>으로 배포한 뒤 나온 <code class="text-indigo-600 dark:text-indigo-400 font-semibold">https://script.google.com/macros/s/.../exec</code> 주소를 아래에 저장하세요.
+                    </p>
+                    <div class="flex gap-2">
+                        <input type="url" id="appsScriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button onclick="saveAppsScriptUrl()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white text-xs font-bold whitespace-nowrap transition">
+                            URL 저장
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="pullFromGoogleSheet()" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-sm">
+                            <span>⬇️ 시트에서 불러오기</span>
+                        </button>
+                        <button onclick="pushToGoogleSheet()" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
+                            <span>⬆️ 앱 변경사항 시트에 반영</span>
+                        </button>
+                    </div>
+                    <p id="scriptSyncStatusText" class="text-[11px] text-slate-400 dark:text-slate-500"></p>
+                    <p id="persistentWarningText" class="text-[11px] text-amber-600 dark:text-amber-400 leading-relaxed">
+                        ※ 미리보기/임시 브라우저 환경에서는 창을 닫았다 열 때 저장소(localStorage)가 초기화되어 138개 기본값으로 돌아갈 수 있습니다. 불러온 161개 항목은 [시트 붙여넣기용 복사] 또는 [CSV 파일 다운로드]로 바로 백업해 두세요.
+                    </p>
+                </div>
+
+                <hr class="border-slate-200 dark:border-slate-800">
+
+                <!-- 영역 4: 초기 샘플 데이터 복원 -->
+                <div class="flex items-center justify-between pt-1">
+                    <span class="text-xs text-slate-500">샘플 데이터를 처음 상태로 되돌리기</span>
+                    <button onclick="resetToDefaultData()" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition">
+                        초기 데이터 복원
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 토스트 알림 메시지 박스 (alert 대신 사용) -->
+    <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+        <div id="toastContent" class="px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-xl flex items-center gap-2">
+            <span id="toastMessage">알림 메시지</span>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. 초기 상태 및 GOODS 스프레드시트 실제 데이터 정의
+        // =========================================================================
+        const STORAGE_KEY_DATA = 'GOODS_APP_DATA_V171';
+        const STORAGE_KEY_TABS = 'GOODS_APP_TABS_V171';
+        const STORAGE_KEY_THEME = 'GOODS_APP_THEME_V1';
+        const STORAGE_KEY_SCRIPT_URL = 'GOODS_APP_SCRIPT_URL_V1';
+
+        const DEFAULT_TABS = ['컴퓨터', 'IT', '자전거', 'CAR', '핸드폰', '기타'];
+
+        // 실제 'GOODS' 스프레드시트의 '컴퓨터' 탭 138개 전체 데이터 (누락 없음)
+        const DEFAULT_ITEMS = [
+            // CPU (1~8)
+            { id: 'c1', tab: '컴퓨터', date: '2026-03-16', subCategory: 'CPU', name: 'AMD 라이젠5 9600X (내장그래픽 O)', price: 180300, foreignPrice: '$120.20', vendor: '알리', detail: '쿠폰과 삼성 VISA카드 할인 ($159.2)', status: 'Me', note: '' },
+            { id: 'c2', tab: '컴퓨터', date: '2024-03-03', subCategory: '', name: 'AMD 라이젠5 7600 (내장그래픽 O)', price: 207783, foreignPrice: '', vendor: '티몬', detail: '230,870원 (카카오페이 10% 할인) 15만원에 중고 판매', status: '판매', note: '' },
+            { id: 'c3', tab: '컴퓨터', date: '2023-03-13', subCategory: '', name: 'AMD 라이젠5 5700G (세잔느)', price: 204820, foreignPrice: '', vendor: '11마존', detail: '8코어, 16쓰레드, 3.8GHz, 4.6Hz(최대), 박스폐기', status: '장인', note: '' },
+            { id: 'c4', tab: '컴퓨터', date: '2022-01-05', subCategory: '', name: '인텔 core i5-12400 (엘더레이크)', price: 258490, foreignPrice: '', vendor: '', detail: '6코어, 12쓰레드, 2.5GHz, 4.4Hz(최대)', status: '재이', note: '' },
+            { id: 'c5', tab: '컴퓨터', date: '2021-01-07', subCategory: '', name: 'AMD 라이젠5 5600X (버어미어)', price: 362880, foreignPrice: '', vendor: '', detail: '6코어, 12쓰레드, 3.7GHz, 4.6Hz(최대), 박스폐기', status: '연경', note: '' },
+            { id: 'c6', tab: '컴퓨터', date: '2019-01-19', subCategory: '', name: 'AMD 라이젠5 2600 (피나클릿지)', price: 183490, foreignPrice: '', vendor: '', detail: '6코어, 12쓰레드, 3.4GHz', status: '판매', note: '' },
+            { id: 'c7', tab: '컴퓨터', date: '2013-03-21', subCategory: '', name: '인텔 core i5-3570 (아이비브릿지)', price: 239850, foreignPrice: '', vendor: '', detail: '정품, 24년 3월 폐기', status: '폐기', note: '' },
+            { id: 'c8', tab: '컴퓨터', date: '2013-01-04', subCategory: '', name: '인텔 셀러론 G550 (샌디브릿지)', price: 47000, foreignPrice: '', vendor: '', detail: '가성비 업무용', status: '판매', note: '' },
+
+            // Board (9~14)
+            { id: 'c9', tab: '컴퓨터', date: '2025-05-03', subCategory: 'Board', name: '미니 듀얼 와이파이 안테나', price: 2946, foreignPrice: '$2.06', vendor: '알리', detail: 'RP-SMA male-L (46mm 길이)', status: 'Me', note: '' },
+            { id: 'c10', tab: '컴퓨터', date: '2024-03-03', subCategory: '', name: 'ASUS rog strix b650e-i gaming wifi 대원CTS', price: 300000, foreignPrice: '', vendor: '', detail: '중고 거래 (2/5 컴퓨존 구매, AS 3년), 보증 26년 11월 22일', status: 'Me', note: '' },
+            { id: 'c11', tab: '컴퓨터', date: '2023-03-20', subCategory: '', name: 'AsRock A520m-ITX ac', price: 179000, foreignPrice: '', vendor: '11번가', detail: '11번가 국내정품', status: '연경', note: '' },
+            { id: 'c12', tab: '컴퓨터', date: '2022-01-05', subCategory: '', name: 'MSI B660M 박격포 WIFI DDR4', price: 205390, foreignPrice: '', vendor: '롯데온', detail: '허연경 국민카드 할인가', status: '재이', note: '' },
+            { id: 'c13', tab: '컴퓨터', date: '2019-01-19', subCategory: '', name: 'MSI B450M 박격포', price: 121000, foreignPrice: '', vendor: '', detail: 'M-ATX(24.4X24.4cm)', status: '장인', note: '' },
+            { id: 'c14', tab: '컴퓨터', date: '2013-01-04', subCategory: '', name: 'AsRock B75M 에즈원', price: 72000, foreignPrice: '', vendor: '', detail: 'M-ATX(24.4X21.3cm), 24년 3월', status: '폐기', note: '' },
+
+            // RAM (15~22)
+            { id: 'c15', tab: '컴퓨터', date: '2026-03-23', subCategory: 'RAM', name: 'ESSENCORE KLEVV DDR5-6000 CL30 CRAS V RGB white 패키지 서린 32G', price: 596828, foreignPrice: '', vendor: '알리', detail: '16Gx2 (619,900원에서 TOSS페이 할인 적용) 44mm', status: 'Me', note: '' },
+            { id: 'c16', tab: '컴퓨터', date: '2024-03-04', subCategory: '', name: 'ESSENCORE KLEVV DDR5-6000 CL30 bolt V 패키지 서린 32G', price: 147793, foreignPrice: '', vendor: 'ssg.com', detail: '16Gx2 (162,000원, 삼성카드 7% 청구할인), 34mm', status: '보관', note: '' },
+            { id: 'c17', tab: '컴퓨터', date: '2023-03-16', subCategory: '', name: '삼성전자 DDR4 8G PC4-25600', price: 21240, foreignPrice: '', vendor: '', detail: '8G x 2 구매 (42,480원)', status: '재이', note: '' },
+            { id: 'c18', tab: '컴퓨터', date: '2022-01-06', subCategory: '', name: '삼성전자 DDR4 8G PC4-21300', price: 42860, foreignPrice: '', vendor: '', detail: '장인어른 컴퓨터용 1개', status: '장인', note: '' },
+            { id: 'c19', tab: '컴퓨터', date: '2019-11-19', subCategory: '', name: '삼성전자 DDR4 8G PC4-21300', price: 31500, foreignPrice: '', vendor: '', detail: '', status: '연경', note: '' },
+            { id: 'c20', tab: '컴퓨터', date: '2019-01-19', subCategory: '', name: '삼성전자 DDR4 8G PC4-21300', price: 67600, foreignPrice: '', vendor: '', detail: '', status: '연경', note: '' },
+            { id: 'c21', tab: '컴퓨터', date: '2013-03-02', subCategory: '', name: '삼성전자 DDR3 4G PC3-12800', price: 33200, foreignPrice: '', vendor: '', detail: '램 추가 구매', status: '폐기', note: '' },
+            { id: 'c22', tab: '컴퓨터', date: '2013-01-04', subCategory: '', name: '삼성전자 DDR3 4G PC3-12800', price: 22000, foreignPrice: '', vendor: '', detail: '', status: '폐기', note: '' },
+
+            // VGA (23~27)
+            { id: 'c23', tab: '컴퓨터', date: '2026-05-17', subCategory: 'VGA', name: 'ZOTAC GAMING 지포스 RTX 5070 Ti SOLID CORE OC D7 16GB', price: 1428860, foreignPrice: '', vendor: '지마켓', detail: '꼭멤버십(34,577원), 삼성링크 5,000원, 실구매가 134만원', status: 'Me', note: '' },
+            { id: 'c24', tab: '컴퓨터', date: '2023-12-04', subCategory: '', name: 'ASUS DUAL 지포스 RTX4060ti 8G D6 8G', price: 479880, foreignPrice: '', vendor: '옥션(W)', detail: '농협카드, (227.2 x 49.6mm) 제조일 8월이나 12월 구매', status: '재이', note: '' },
+            { id: 'c25', tab: '컴퓨터', date: '2021-01-28', subCategory: '', name: '갤럭시 GALAXY 지포스 RTX3070 ex gamer OC D6 8GB', price: 950000, foreignPrice: '', vendor: '네이버', detail: '네이버페이 혜택(5만원), (316 x 59mm)', status: '판매', note: '' },
+            { id: 'c26', tab: '컴퓨터', date: '2020-05-06', subCategory: '', name: 'Zotac 게이밍 지포스 1660 super AMP d6 6G 백플레이트', price: 290740, foreignPrice: '', vendor: '11번가', detail: '', status: '판매', note: '' },
+            { id: 'c27', tab: '컴퓨터', date: '2013-03-19', subCategory: '', name: 'SAPPHIRE 라데온 HD 7850 OC D5 1GB Dual-X', price: 198960, foreignPrice: '', vendor: '', detail: '', status: '연경', note: '' },
+
+            // 파워 (28~37)
+            { id: 'c28', tab: '컴퓨터', date: '2026-05-26', subCategory: '파워', name: 'GIGA-MEGA 라이저 케이블', price: 57552, foreignPrice: '$37.13', vendor: '알리', detail: 'PCIe 5.0 x 16 riser cable double reverse 0.2M black', status: 'Me', note: '' },
+            { id: 'c29', tab: '컴퓨터', date: '2026-05-24', subCategory: '', name: '커세어 PCIe 5.0 type-4 12VHPWR', price: 21000, foreignPrice: '', vendor: '컴퓨존', detail: '5070ti 체결용', status: 'Me', note: '' },
+            { id: 'c30', tab: '컴퓨터', date: '2025-03-03', subCategory: '', name: '커스텀 케이블 (타오바오)', price: 20600, foreignPrice: '¥103', vendor: '타오바오', detail: 'SF750용 M/B, CPU, VGA, SATA', status: 'Me', note: '' },
+            { id: 'c31', tab: '컴퓨터', date: '2023-12-03', subCategory: '', name: '커세어 SF750 ATX3.0', price: 246000, foreignPrice: '', vendor: '네이버(W)', detail: 'AS 7년 (30년 12월 만기)', status: 'Me', note: '' },
+            { id: 'c32', tab: '컴퓨터', date: '2023-03-20', subCategory: '', name: '마이크로닉스 compact SFX 300W 80plus GOLD', price: 58000, foreignPrice: '', vendor: '', detail: '무상 3년 (중고처분)', status: '판매', note: '' },
+            { id: 'c33', tab: '컴퓨터', date: '2021-02-22', subCategory: '', name: '시소닉 direct MOD PCI-E 8(6+2)pin 16AWG', price: 28000, foreignPrice: '', vendor: '', detail: '시소닉 공식몰(케이블)', status: '재이', note: '' },
+            { id: 'c34', tab: '컴퓨터', date: '2021-01-28', subCategory: '', name: '시소닉 FOCUS GOLD GX-750 full modular', price: 150500, foreignPrice: '', vendor: '', detail: 'AS 10년 (31년 1월 만기), 140(D)X150(W)X86(H)', status: '재이', note: '' },
+            { id: 'c35', tab: '컴퓨터', date: '2019-08-24', subCategory: '', name: '마이크로닉스 classic II 500W +12V single rail 85+', price: 42000, foreignPrice: '', vendor: '', detail: 'Calson', status: '연경', note: '' },
+            { id: 'c36', tab: '컴퓨터', date: '2019-01-19', subCategory: '', name: '마이크로닉스 classic II 600W +12V single rail 85+', price: 53500, foreignPrice: '', vendor: '', detail: '', status: '장인', note: '' },
+            { id: 'c37', tab: '컴퓨터', date: '2013-01-04', subCategory: '', name: 'POWEREX REX III 500W Triple V2.3', price: 42000, foreignPrice: '', vendor: '', detail: '고장 폐기', status: '폐기', note: '' },
+
+            // 케이스 (38~46)
+            { id: 'c38', tab: '컴퓨터', date: '2026-03-22', subCategory: '케이스', name: 'LED strip', price: 14865, foreignPrice: '$9.91', vendor: '알리', detail: 'Phanteks CMBO (40cm x 2개), 5V to SM 3p 추가 구매', status: '보관', note: '' },
+            { id: 'c39', tab: '컴퓨터', date: '2026-03-08', subCategory: '', name: 'UPSIREN HU-8', price: 4560, foreignPrice: '$3.04', vendor: '알리', detail: '케이스팬 허브 (국내가 10,000원)', status: '재이', note: '' },
+            { id: 'c40', tab: '컴퓨터', date: '2026-03-07', subCategory: '', name: 'NZXT H3 flow', price: 66000, foreignPrice: '', vendor: '중고거래', detail: '255(W)x389(D)x400(H), cpu170, VGA 길이377, 95,000원', status: '재이', note: '' },
+            { id: 'c41', tab: '컴퓨터', date: '2024-03-06', subCategory: '', name: 'EDDY M0', price: 17370, foreignPrice: '', vendor: '', detail: '', status: '연경', note: '' },
+            { id: 'c42', tab: '컴퓨터', date: '2023-03-21', subCategory: '', name: '리안리 A4-H2O', price: 209000, foreignPrice: '', vendor: '', detail: '140(W)x326(D)x244(H), cpu55, VGA 길이322, 두께60', status: 'Me', note: '' },
+            { id: 'c43', tab: '컴퓨터', date: '2022-01-11', subCategory: '', name: '앱코 NCORE 사일런티 (화이트)', price: 39000, foreignPrice: '', vendor: '', detail: '195(W)X392(H)X460(D), 쿨러 160mm, 팬1개', status: '장인', note: '' },
+            { id: 'c44', tab: '컴퓨터', date: '2021-02-05', subCategory: '', name: '리안리 lancool2 mesh performance', price: 129000, foreignPrice: '', vendor: '', detail: '229(W)x478(D)x494(H), 쿨러 176, VGA 384, 26년 3월 폐기', status: '재이', note: '' },
+            { id: 'c45', tab: '컴퓨터', date: '2019-01-19', subCategory: '', name: '쿨러마스터 masterbox MB520 RGB 강화유리', price: 83000, foreignPrice: '', vendor: '', detail: '중고판매', status: '판매', note: '' },
+            { id: 'c46', tab: '컴퓨터', date: '2013-01-04', subCategory: '', name: 'GMC Y-10 퍼펙트 (미들타워)', price: 52400, foreignPrice: '', vendor: '', detail: '24년 3월', status: '폐기', note: '' },
+
+            // 쿨링 (47~57)
+            { id: 'c47', tab: '컴퓨터', date: '2026-04-05', subCategory: '쿨링', name: 'Thermalright Peerless Assassin 120 SE ARGB V2', price: 30900, foreignPrice: '$20.60', vendor: '알리', detail: '155mm, 코인 15%, $3 알리쿠폰 적용', status: '재이', note: '' },
+            { id: 'c48', tab: '컴퓨터', date: '2026-03-13', subCategory: '', name: 'Arctic p12 pro ARGB 3pack', price: 47250, foreignPrice: '', vendor: '롯데온', detail: '쿠폰 적용, 기본 제공 나사 매우 빡빡함', status: '재이', note: '' },
+            { id: 'c49', tab: '컴퓨터', date: '2025-09-20', subCategory: '', name: 'MASTERLIQUID 240 ATMOS Stealth (AS 5년)', price: 128666, foreignPrice: '', vendor: '알리', detail: '쿨러마스터 한국배송', status: '판매', note: '' },
+            { id: 'c50', tab: '컴퓨터', date: '2025-05-05', subCategory: '', name: 'NOCTUA NF-A4x20 PWM', price: 18760, foreignPrice: '', vendor: '지마켓', detail: '웰컴쿠폰 4,000원 사용 (배송비 3,000원 제외)', status: 'Me', note: '' },
+            { id: 'c51', tab: '컴퓨터', date: '2025-01-20', subCategory: '', name: '3Rsys 빙하6 M.2 SSD 방열판(블랙)', price: 7200, foreignPrice: '', vendor: '컴퓨존', detail: '보드 후면 m.2 장착용', status: 'Me', note: '' },
+            { id: 'c52', tab: '컴퓨터', date: '2024-03-08', subCategory: '', name: 'Thermalright ODYSSEY 100x100 방열패드', price: 14200, foreignPrice: '', vendor: '컴퓨존', detail: '30% 사용 후 보관중', status: '보관', note: '' },
+            { id: 'c53', tab: '컴퓨터', date: '2024-03-04', subCategory: '', name: '아틱 MX-4 (4g)', price: 5900, foreignPrice: '', vendor: '컴퓨존', detail: '', status: '보관', note: '' },
+            { id: 'c54', tab: '컴퓨터', date: '2023-03-21', subCategory: '', name: '3rsys socoool SE240', price: 105000, foreignPrice: '', vendor: '', detail: '24년 1/12 교체, 25년 10/10 교체, 26년 2/26', status: '판매', note: '' },
+            { id: 'c55', tab: '컴퓨터', date: '2022-01-09', subCategory: '', name: 'Arctic MX-5 (4g)', price: 10070, foreignPrice: '', vendor: '', detail: '상분리 발생', status: '폐기', note: '' },
+            { id: 'c56', tab: '컴퓨터', date: '2021-02-08', subCategory: '', name: '커세어 ML140 twin pack', price: 45470, foreignPrice: '', vendor: '컴퓨존', detail: '재이컴퓨터 상단', status: '재이', note: '' },
+            { id: 'c57', tab: '컴퓨터', date: '2020-12-25', subCategory: '', name: '3rsys rc410', price: 35000, foreignPrice: '', vendor: '', detail: '153mm 높이 (폐기)', status: '재이', note: '' },
+
+            // SSD (58~68)
+            { id: 'c58', tab: '컴퓨터', date: '2026-01-20', subCategory: 'SSD', name: '990 pro 2T', price: 315000, foreignPrice: '', vendor: '패넷', detail: '판매가 42만원', status: '보관', note: '' },
+            { id: 'c59', tab: '컴퓨터', date: '2025-01-20', subCategory: '', name: 'M.2 NVME 라이저케이블', price: 14964, foreignPrice: '$10.32', vendor: '알리', detail: '직선형, 직각형 각각 1개씩', status: 'Me', note: '' },
+            { id: 'c60', tab: '컴퓨터', date: '2024-03-04', subCategory: '', name: 'BC711 256G (하이닉스 적출 중고)', price: 23700, foreignPrice: '', vendor: '컴퓨존', detail: '리퍼비시', status: '연경', note: '' },
+            { id: 'c61', tab: '컴퓨터', date: '2023-11-23', subCategory: '', name: '커세어 MP600 PRO lpx 블랙 2T', price: 121350, foreignPrice: '', vendor: '11마존', detail: '', status: '재이', note: '' },
+            { id: 'c62', tab: '컴퓨터', date: '2023-11-20', subCategory: '', name: 'M.2 SSD 외장케이스', price: 17174, foreignPrice: '$12.18', vendor: '알리', detail: 'Essager 10G (발열심하고 속도 느림)', status: '보관', note: '' },
+            { id: 'c63', tab: '컴퓨터', date: '2023-11-18', subCategory: '', name: 'M.2 NVME 확장기', price: 15432, foreignPrice: '$10.57', vendor: '알리', detail: 'M.2 NVME 확장기 NGFF M-Key PCIe4.0 SSD 확장 카드', status: '보관', note: '' },
+            { id: 'c64', tab: '컴퓨터', date: '2023-07-20', subCategory: '', name: '870 EVO 1T (SATA)', price: 66400, foreignPrice: '', vendor: '패넷', detail: '26년 3/1 중고판매(13만원)', status: '판매', note: '' },
+            { id: 'c65', tab: '컴퓨터', date: '2023-03-14', subCategory: '', name: '970 EVO plus 2T', price: 139000, foreignPrice: '', vendor: '패넷', detail: '', status: 'Me', note: '' },
+            { id: 'c66', tab: '컴퓨터', date: '2021-01-08', subCategory: '', name: 'pm981a 1T', price: 160000, foreignPrice: '', vendor: '네이버', detail: '네이버 혜택으로 약 145,000원에 구매', status: 'Me', note: '' },
+            { id: 'c67', tab: '컴퓨터', date: '2018-11-05', subCategory: '', name: '840 EVO Series 500GB MZ-76E500B/KR', price: 99300, foreignPrice: '', vendor: '패넷', detail: '', status: '보관', note: '' },
+            { id: 'c68', tab: '컴퓨터', date: '2013-01-04', subCategory: '', name: '840 PRO Series 128GB, MZ-7PD128B/KR', price: 142500, foreignPrice: '', vendor: '패넷', detail: 'iptime 외장케이스에 사용중', status: '보관', note: '' },
+
+            // HDD (69~70)
+            { id: 'c69', tab: '컴퓨터', date: '2019-01-19', subCategory: 'HDD', name: 'LG전자 외장 ODD GP60NW70', price: 33060, foreignPrice: '', vendor: '', detail: '', status: '보관', note: '' },
+            { id: 'c70', tab: '컴퓨터', date: '2013-01-04', subCategory: '', name: 'WD 1TB Caviar Blue WD10EZEX', price: 75000, foreignPrice: '', vendor: '', detail: 'SATA3/7200rpm/64M', status: '장인', note: '' },
+
+            // 키보드 (71~79)
+            { id: 'c71', tab: '컴퓨터', date: '2025-02-26', subCategory: '키보드', name: 'Weikav Lucky65 v2 ice cream (베어본)', price: 62466, foreignPrice: '$43.08', vendor: '알리', detail: '', status: 'Me', note: '' },
+            { id: 'c72', tab: '컴퓨터', date: '2025-02-04', subCategory: '', name: '나테빌 v3', price: 18000, foreignPrice: '', vendor: '스웨그키', detail: '나이트 무보강 스테빌라이저 (박스내보관)', status: 'Me', note: '' },
+            { id: 'c73', tab: '컴퓨터', date: '2024-02-06', subCategory: '', name: 'CIDOO V21 텐키패드', price: 51638, foreignPrice: '', vendor: '티몬', detail: '', status: '재이', note: '' },
+            { id: 'c74', tab: '컴퓨터', date: '2023-10-30', subCategory: '', name: 'MS 엑스박스 4세대 패드 + 리시버', price: 84300, foreignPrice: '', vendor: '티몬', detail: '', status: '재이', note: '' },
+            { id: 'c75', tab: '컴퓨터', date: '2023-05-04', subCategory: '', name: 'Qwertkeys QK75 barebones (5/26 배송)', price: 178000, foreignPrice: '', vendor: '스웨그키', detail: 'black 무게추, knob 포함', status: 'Me', note: '' },
+            { id: 'c76', tab: '컴퓨터', date: '2023-05-04', subCategory: '', name: 'Qwertkeys Extra parts', price: 73000, foreignPrice: '', vendor: '스웨그키', detail: '3-mode 플렉스컷 PCB 기판 (1.2mm)', status: 'Me', note: '' },
+            { id: 'c77', tab: '컴퓨터', date: '2023-05-04', subCategory: '', name: 'Qwertkeys PC 보강판', price: 28000, foreignPrice: '', vendor: '스웨그키', detail: 'PC plate', status: 'Me', note: '' },
+            { id: 'c78', tab: '컴퓨터', date: '2023-03-24', subCategory: '', name: 'FL esports MK870 (베어본)', price: 58500, foreignPrice: '', vendor: '알리', detail: '', status: '재이', note: '' },
+            { id: 'c79', tab: '컴퓨터', date: '2020-06-10', subCategory: '', name: '웨이코스 씽크웨이 토체티', price: 144000, foreignPrice: '', vendor: '', detail: '저소음적축, 체리프로파일', status: '연경', note: '' },
+
+            // 스위치 (80~90)
+            { id: 'c80', tab: '컴퓨터', date: '2026-04-24', subCategory: '스위치', name: 'SPM x HMX 목새 리니어 저소음', price: 13000, foreignPrice: '', vendor: '네이버', detail: '35pcs, 5핀', status: 'Me', note: '' },
+            { id: 'c81', tab: '컴퓨터', date: '2026-04-24', subCategory: '', name: 'SPM x HMX 목새 택타일 저소음', price: 13000, foreignPrice: '', vendor: '네이버', detail: '35pcs, 5핀', status: 'Me', note: '' },
+            { id: 'c82', tab: '컴퓨터', date: '2025-04-15', subCategory: '', name: '스웨그키 SMK 지음 V2 리니어 63.5g', price: 1750, foreignPrice: '', vendor: '스웨그키', detail: '5pcs, 36% 할인가', status: 'Me', note: '' },
+            { id: 'c83', tab: '컴퓨터', date: '2025-03-10', subCategory: '', name: '체리 MX2A 흑축 80g', price: 27000, foreignPrice: '', vendor: '스웨그키', detail: '100pcs', status: 'Me', note: '' },
+            { id: 'c84', tab: '컴퓨터', date: '2025-03-10', subCategory: '', name: '스웨그키 chewy 스프링 (17.5mm, 63.5g)', price: 6000, foreignPrice: '', vendor: '스웨그키', detail: '110pcs (슬로우익스트림2 63.5g 많이 사용)', status: 'Me', note: '' },
+            { id: 'c85', tab: '컴퓨터', date: '2025-02-28', subCategory: '', name: '홀리판다 v2 62g', price: 14979, foreignPrice: '$10.23', vendor: '알리', detail: '90pcs, 공장윤활', status: 'Me', note: '' },
+            { id: 'c86', tab: '컴퓨터', date: '2024-02-02', subCategory: '', name: '키크론 K PRO 청축', price: 19370, foreignPrice: '', vendor: '네이버', detail: '110pcs', status: '재이', note: '' },
+            { id: 'c87', tab: '컴퓨터', date: '2023-05-05', subCategory: '', name: 'Saroleys 딸기 와인 리니어 50g', price: 41860, foreignPrice: '', vendor: '지온웍스', detail: '91pcs, 할인으로 가격 맞춰 주문', status: 'Me', note: '' },
+            { id: 'c88', tab: '컴퓨터', date: '2023-04-03', subCategory: '', name: '게이트론축 우뚜게황', price: 2900, foreignPrice: '', vendor: '사오파오', detail: '10pcs', status: 'Me', note: '' },
+            { id: 'c89', tab: '컴퓨터', date: '2023-04-03', subCategory: '', name: '게이트론축 우뚜게갈', price: 2900, foreignPrice: '', vendor: '사오파오', detail: '10pcs', status: 'Me', note: '' },
+            { id: 'c90', tab: '컴퓨터', date: '2023-03-24', subCategory: '', name: '에버글라이드 아쿠아킹 리니어 55g', price: 73500, foreignPrice: '', vendor: '알리', detail: '100pcs, 공장윤활', status: 'Me', note: '' },
+
+            // 키캡 (91~95)
+            { id: 'c91', tab: '컴퓨터', date: '2025-03-28', subCategory: '키캡', name: 'Linworks 키캡트레이 (슬리브 포함)', price: 16000, foreignPrice: '', vendor: '네이버', detail: 'A형 2개, B형 2개 개당 4천원, 배송비 4천원', status: 'Me', note: '' },
+            { id: 'c92', tab: '컴퓨터', date: '2025-03-18', subCategory: '', name: '여신승화 외 (199위안 배송비 무료)', price: 43054, foreignPrice: '¥215.27', vendor: '타오바오', detail: '한글키캡 + 분홍색 포인트 + 파란색 포인트, 카드 3%', status: 'Me', note: '' },
+            { id: 'c93', tab: '컴퓨터', date: '2025-02-26', subCategory: '', name: 'GMK 키캡 (지온웍스 15% 할인)', price: 133800, foreignPrice: '', vendor: '와이프 네이버', detail: 'CYL Black Snail alpha(54,400), U9 modifier(79,400)', status: 'Me', note: '' },
+            { id: 'c94', tab: '컴퓨터', date: '2023-05-22', subCategory: '', name: 'Ghost Judge Star ship', price: 43000, foreignPrice: '', vendor: '펀키스', detail: 'PBT 체리 프로파일', status: 'Me', note: '' },
+            { id: 'c95', tab: '컴퓨터', date: '2023-04-17', subCategory: '', name: 'JCM XDA PBT 키캡 (한국어 버전)', price: 16983, foreignPrice: '', vendor: '알리', detail: '', status: '연경', note: '' },
+
+            // Rubrication (96~104)
+            { id: 'c96', tab: '컴퓨터', date: '2025-04-15', subCategory: 'Rubrication', name: '게이트론 스위치 풀러 (실버 색상)', price: 23000, foreignPrice: '', vendor: '스웨그키', detail: '20% 할인가', status: 'Me', note: '' },
+            { id: 'c97', tab: '컴퓨터', date: '2025-03-31', subCategory: '', name: 'WS 키캡풀러 2종 (2.29+1.22)', price: 5125, foreignPrice: '$3.51', vendor: '알리', detail: '코인할인 70% ($5.88+$4.04)', status: 'Me', note: '' },
+            { id: 'c98', tab: '컴퓨터', date: '2025-03-09', subCategory: '', name: '윤활스테이션(¥23) 외', price: 20320, foreignPrice: '¥101.60', vendor: '타오바오', detail: 'GPL105 10g(¥21), 스위치필름(¥15), 배송비(¥21.5)', status: 'Me', note: '' },
+            { id: 'c99', tab: '컴퓨터', date: '2025-03-03', subCategory: '', name: '스위치보관함(¥33) 외 (해외배송료 ¥46 포함)', price: 21444, foreignPrice: '¥107.22', vendor: '타오바오', detail: '스테빌교정기(¥33), 스페이스바 흡음제(¥10)', status: 'Me', note: '' },
+            { id: 'c100', tab: '컴퓨터', date: '2023-04-16', subCategory: '', name: '스위치 풀러', price: 9800, foreignPrice: '', vendor: '', detail: '티타늄', status: 'Me', note: '' },
+            { id: 'c101', tab: '컴퓨터', date: '2023-04-16', subCategory: '', name: '스위치 오프너', price: 8900, foreignPrice: '', vendor: '그린필드', detail: '스튜디오 그린필드 자체제작', status: 'Me', note: '' },
+            { id: 'c102', tab: '컴퓨터', date: '2023-04-16', subCategory: '', name: '슬라이더 피커', price: 3000, foreignPrice: '', vendor: '지온웍스', detail: '40mm pencil holder', status: 'Me', note: '' },
+            { id: 'c103', tab: '컴퓨터', date: '2023-04-03', subCategory: '', name: '크라이톡스 105 20g', price: 14780, foreignPrice: '', vendor: '알리', detail: '스프링 윤활용', status: 'Me', note: '' },
+            { id: 'c104', tab: '컴퓨터', date: '2023-04-03', subCategory: '', name: '크라이톡스 GPL 205 g0 20g', price: 14780, foreignPrice: '', vendor: '알리', detail: '스테빌, 스위치 스템, 하우징 내부', status: 'Me', note: '' },
+
+            // 마우스 (105~114)
+            { id: 'c105', tab: '컴퓨터', date: '2025-03-19', subCategory: '마우스', name: 'Zaopin Z1 pro orange 1k 2-mode', price: 43297, foreignPrice: '$29.86', vendor: '알리', detail: '$32.86에서 2mode 배송으로 $3 환불', status: 'Me', note: '' },
+            { id: 'c106', tab: '컴퓨터', date: '2024-11-02', subCategory: '', name: 'Zaopin Z1 pro white 1k 3-mode', price: 38296, foreignPrice: '$27.16', vendor: '알리', detail: '알리 행사', status: '와이프', note: '' },
+            { id: 'c107', tab: '컴퓨터', date: '2024-04-07', subCategory: '', name: 'Kailh GM 8.0 (블랙맘마) 마우스 스위치', price: 3634, foreignPrice: '', vendor: '알리', detail: '2개 가격(ROG KERIS에 장착중)', status: 'Me', note: '' },
+            { id: 'c108', tab: '컴퓨터', date: '2024-03-30', subCategory: '', name: 'AULA SC680 무선 블루투스 마우스 화이트', price: 34900, foreignPrice: '', vendor: '티몬', detail: '토스페이 10% 할인 31410원', status: '재이', note: '' },
+            { id: 'c109', tab: '컴퓨터', date: '2023-10-19', subCategory: '', name: 'VGN F1 MOBA black', price: 47554, foreignPrice: '', vendor: '티몬', detail: '카카오페이 3,600원 즉시할인가', status: 'Me', note: '' },
+            { id: 'c110', tab: '컴퓨터', date: '2023-05-16', subCategory: '', name: 'RAZER orochi v2', price: 49820, foreignPrice: '', vendor: '쿠팡', detail: '쿠팡 반환 최상상품', status: '와이프', note: '' },
+            { id: 'c111', tab: '컴퓨터', date: '2022-03-01', subCategory: '', name: 'ASUS ROG KERIS WIRELESS', price: 59500, foreignPrice: '', vendor: '네이버', detail: '50% 할인가, 휠 불량으로 방치중', status: 'Me', note: '' },
+            { id: 'c112', tab: '컴퓨터', date: '2017-12-31', subCategory: '', name: '로지텍 M590', price: 37800, foreignPrice: '', vendor: '', detail: '저소음, 103X64X40, 101g 회사에서 사용중', status: 'Me', note: '' },
+            { id: 'c113', tab: '컴퓨터', date: '2013-04-09', subCategory: '', name: '기가바이트 6980X', price: 36500, foreignPrice: '', vendor: '', detail: 'GIGABYTE GM-M6980X', status: '폐기', note: '' },
+            { id: 'c114', tab: '컴퓨터', date: '2013-01-16', subCategory: '', name: 'Microsoft Wireless mobile mouse 3500', price: 0, foreignPrice: '', vendor: '', detail: 'Explorer touch mouse', status: '폐기', note: '' },
+
+            // S/W (115~128)
+            { id: 'c115', tab: '컴퓨터', date: '2026-05-27', subCategory: 'S/W', name: '007 first light', price: -50000, foreignPrice: '', vendor: '퀘이사존', detail: '그래픽카드 쿠폰 5만원에 판매', status: 'Me', note: '' },
+            { id: 'c116', tab: '컴퓨터', date: '2026-05-10', subCategory: '', name: '붉은사막', price: 40000, foreignPrice: '', vendor: '퀘이사존', detail: '쿠폰 거래 (퀘이사존 - 사발면발사)', status: 'Me', note: '' },
+            { id: 'c117', tab: '컴퓨터', date: '2025-11-25', subCategory: '', name: 'Detroit: Become Human', price: 7980, foreignPrice: '', vendor: '에픽게임즈', detail: '', status: 'Me', note: '' },
+            { id: 'c118', tab: '컴퓨터', date: '2025-02-23', subCategory: '', name: '3D Mark', price: 7800, foreignPrice: '', vendor: '그린맨게이밍', detail: '50% 할인가, HT-6FF4-F2T9-KC6V 이 코드는 무엇인가?', status: 'Me', note: '' },
+            { id: 'c119', tab: '컴퓨터', date: '2025-01-28', subCategory: '', name: '애드가드(가족 평생 이용권 9대)', price: 29955, foreignPrice: '$19.97', vendor: '스택소셜', detail: '$19.97에 할인 H9Z3RBSM15TMFPRB', status: 'Me', note: '' },
+            { id: 'c120', tab: '컴퓨터', date: '2025-01-11', subCategory: '', name: '윈도우11홈 FPP+오피스2024 홈 카드 패키지', price: 185760, foreignPrice: '', vendor: '하이마트몰', detail: '삼성카드 10% 추가 외 쿠폰 적용 (인텍앤컴퍼니)', status: 'Me', note: '' },
+            { id: 'c121', tab: '컴퓨터', date: '2023-12-13', subCategory: '', name: '몬스터헌터 아이스본', price: 23000, foreignPrice: '', vendor: 'steam', detail: 'Monster Hunter: World, Iceborne Master Edition', status: 'Me', note: '' },
+            { id: 'c122', tab: '컴퓨터', date: '2022-02-26', subCategory: '', name: '사이버펑크 2077', price: 22000, foreignPrice: '', vendor: '에픽게임즈', detail: '', status: 'Me', note: '' },
+            { id: 'c123', tab: '컴퓨터', date: '2021-12-13', subCategory: '', name: '호라이즌 제로 던', price: 14500, foreignPrice: '', vendor: '에픽게임즈', detail: 'Horizon Zero Dawn™ 컴플리트 에디션', status: 'Me', note: '' },
+            { id: 'c124', tab: '컴퓨터', date: '2021-05-22', subCategory: '', name: 'Red Dead Redemption2', price: 33220, foreignPrice: '', vendor: '에픽게임즈', detail: '', status: 'Me', note: '' },
+            { id: 'c125', tab: '컴퓨터', date: '2021-01-07', subCategory: '', name: '위처3', price: 14970, foreignPrice: '', vendor: '에픽게임즈', detail: 'The Witcher 3: Wild Hunt - Game of the Year Edition', status: 'Me', note: '' },
+            { id: 'c126', tab: '컴퓨터', date: '2021-01-06', subCategory: '', name: '어쌔씬 오딧세이', price: 20250, foreignPrice: '', vendor: '에픽게임즈', detail: "Assassin's Creed Odyssey - Ultimate Edition", status: 'Me', note: '' },
+            { id: 'c127', tab: '컴퓨터', date: '2021-01-01', subCategory: '', name: '보더랜드3', price: 33450, foreignPrice: '', vendor: '에픽게임즈', detail: 'Borderlands 3 Super Deluxe Edition', status: 'Me', note: '' },
+            { id: 'c128', tab: '컴퓨터', date: '2020-12-22', subCategory: '', name: '어쌔씬 오리진', price: 8000, foreignPrice: '', vendor: '에픽게임즈', detail: "Assassin's Creed Origins Gold Edition", status: 'Me', note: '' },
+
+            // 네트워크 (129~137)
+            { id: 'c129', tab: '컴퓨터', date: '2026-04-06', subCategory: '네트워크', name: 'ipTIME BE3600QCA', price: 83607, foreignPrice: '', vendor: 'SSG.COM', detail: 'SSGPAY 삼성카드 7% 청구할인 (정가 89,900원)', status: 'Me', note: '' },
+            { id: 'c130', tab: '컴퓨터', date: '2025-02-02', subCategory: '', name: 'Vention 랜선케이블 Elbow 90도', price: 3820, foreignPrice: '', vendor: '알리', detail: 'Cat 6 기가비트 고속 1000Mbps, 1.5m (안방 PC)', status: 'Me', note: '' },
+            { id: 'c131', tab: '컴퓨터', date: '2024-02-16', subCategory: '', name: 'ipTIME AX6000M', price: 119000, foreignPrice: '', vendor: '', detail: 'wifi6', status: 'Me', note: '' },
+            { id: 'c132', tab: '컴퓨터', date: '2020-06-01', subCategory: '', name: 'ipTIME a3004ns-m', price: 62640, foreignPrice: '', vendor: '', detail: 'AC1300 미디어텍 MT7621(스위칭 12V-2A)', status: 'Me', note: '' },
+            { id: 'c133', tab: '컴퓨터', date: '2020-05-27', subCategory: '', name: 'ipTIME T5004', price: 39000, foreignPrice: '', vendor: '', detail: '유선공유기(12V-1A, 어댑터는 전압동일, 전류는 커도 됨)', status: 'Me', note: '' },
+            { id: 'c134', tab: '컴퓨터', date: '2020-03-12', subCategory: '', name: 'ipTIME U1G-C USB (LAN젠더)', price: 10900, foreignPrice: '', vendor: '', detail: '재이방 노트북 유선 연결 (박스내보관)', status: 'Me', note: '' },
+            { id: 'c135', tab: '컴퓨터', date: '2019-02-08', subCategory: '', name: 'ipTIME A8004T', price: 78000, foreignPrice: '', vendor: '', detail: 'AC2600 미디어텍 MT7621(스위칭 12V-2A)', status: 'Me', note: '' },
+            { id: 'c136', tab: '컴퓨터', date: '2019-01-26', subCategory: '', name: '와이파이 USB 무선 랜카드', price: 9900, foreignPrice: '', vendor: '', detail: 'ipTIME N150UA solo (박스내보관)', status: 'Me', note: '' },
+            { id: 'c137', tab: '컴퓨터', date: '2018-11-17', subCategory: '', name: 'ipTIME 2.5inch 외장케이스', price: 19580, foreignPrice: '', vendor: '', detail: 'USB 3.1 type C ipTIME HDD3225', status: 'Me', note: '' },
+
+            // 스피커, 마이크 (138)
+            { id: 'c138', tab: '컴퓨터', date: '2026-01-01', subCategory: '스피커, 마이크', name: 'Fifine AM8 white', price: 50216, foreignPrice: '$33.93', vendor: '알리', detail: 'ASMR 마이크', status: 'Me', note: '' }
+        ];
+
+        // 앱 전역 상태
+        let tabs = [];
+        let items = [];
+        let activeTab = '컴퓨터';
+        let activeSubCategory = '전체';
+        let activeStatusFilter = '전체';
+        let isSubCategoryExpanded = false;
+        let lastPulledCount = null;
+
+        // =========================================================================
+        // 2. 초기화 및 데이터 영속성 (localStorage)
+        // =========================================================================
+        function initApp() {
+            // 테마 로드
+            const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+
+            // 탭 목록 로드
+            try {
+                const savedTabs = JSON.parse(localStorage.getItem(STORAGE_KEY_TABS));
+                tabs = Array.isArray(savedTabs) && savedTabs.length > 0 ? savedTabs : [...DEFAULT_TABS];
+            } catch (e) {
+                tabs = [...DEFAULT_TABS];
+            }
+
+            // 품목 데이터 로드
+            try {
+                const savedItems = JSON.parse(localStorage.getItem(STORAGE_KEY_DATA));
+                items = Array.isArray(savedItems) && savedItems.length > 0 ? savedItems : [...DEFAULT_ITEMS];
+            } catch (e) {
+                items = [...DEFAULT_ITEMS];
+            }
+
+            if (!tabs.includes(activeTab)) {
+                activeTab = tabs[0];
+            }
+
+            renderApp();
+        }
+
+        function toggleDarkMode() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            try {
+                localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'dark' : 'light');
+            } catch (e) {}
+        }
+
+        // 로컬 저장소 저장 헬퍼 (샌드박스/미리보기 제한 시에도 앱 동작이 멈추지 않도록 보호)
+        function saveDataToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY_TABS, JSON.stringify(tabs));
+                localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(items));
+            } catch (e) {
+                console.warn('로컬 저장소 쓰기 제한 또는 용량 초과:', e);
+            }
+        }
+
+        // =========================================================================
+        // 3. 계산 및 포맷팅 유틸리티
+        // =========================================================================
+        function calculateTenureYears(dateStr) {
+            if (!dateStr) return null;
+            const purchased = new Date(dateStr);
+            if (isNaN(purchased.getTime())) return null;
+            const now = new Date();
+            const diffDays = (now - purchased) / (1000 * 60 * 60 * 24);
+            if (diffDays < 0) return 0;
+            return Math.round((diffDays / 365.25) * 10) / 10;
+        }
+
+        function formatPrice(price) {
+            const num = Number(price) || 0;
+            const prefix = num < 0 ? '-' : '';
+            return prefix + Math.abs(Math.round(num)).toLocaleString('ko-KR') + '원';
+        }
+
+        function getStatusMeta(status) {
+            const s = (status || '').trim();
+            if (s === '판매') {
+                return { label: s, cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200' };
+            }
+            if (s === '폐기') {
+                return { label: s, cls: 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200' };
+            }
+            if (s === '보관') {
+                return { label: s, cls: 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200' };
+            }
+            if (!s || s === 'Me') {
+                return { label: s || 'Me', cls: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200' };
+            }
+            return { label: s, cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200' };
+        }
+
+        // 스프레드시트처럼 첫 행에만 세부카테고리가 있고 빈칸인 하위 행은 위 값을 상속
+        function getResolvedTabItems(tabName) {
+            let currentSub = '';
+            const resolved = [];
+            items.forEach((item, index) => {
+                if (item.tab !== tabName) return;
+                const explicitSub = (item.subCategory || '').trim();
+                if (explicitSub) {
+                    currentSub = explicitSub;
+                }
+                resolved.push({
+                    ...item,
+                    _sheetIndex: index,
+                    resolvedSubCategory: explicitSub || currentSub || '미분류',
+                    tenureYears: calculateTenureYears(item.date)
+                });
+            });
+            return resolved;
+        }
+
+        // =========================================================================
+        // 4. 화면 렌더링 (탭, 요약, 필터, 품목 카드)
+        // =========================================================================
+        function renderApp() {
+            renderCategoryTabs();
+            renderFilters();
+            renderItems();
+        }
+
+        function renderCategoryTabs() {
+            const container = document.getElementById('categoryTabsContainer');
+            if (!container) return;
+
+            const tabButtons = tabs.map(tabName => {
+                const isActive = tabName === activeTab;
+                const count = items.filter(i => i.tab === tabName).length;
+                return `
+                    <button onclick="selectTab('${escapeHtml(tabName)}')"
+                        class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 ${
+                            isActive
+                                ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/30'
+                                : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
+                        }">
+                        <span>${escapeHtml(tabName)}</span>
+                        <span class="text-[10px] px-1.5 py-0.2 rounded-full ${
+                            isActive ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                        }">${count}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const addBtn = `
+                <button onclick="openTabModal()"
+                    class="px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 transition"
+                    title="카테고리(탭) 추가 및 관리">
+                    + 탭
+                </button>
+            `;
+
+            container.innerHTML = tabButtons + addBtn;
+            const summaryTabEl = document.getElementById('summaryTabName');
+            if (summaryTabEl) {
+                summaryTabEl.textContent = activeTab;
+            }
+        }
+
+        function selectTab(tabName) {
+            if (!tabs.includes(tabName)) return;
+            activeTab = tabName;
+            activeSubCategory = '전체';
+            activeStatusFilter = '전체';
+            isSubCategoryExpanded = false;
+            renderApp();
+        }
+
+        function toggleSubCategoryExpand() {
+            isSubCategoryExpanded = !isSubCategoryExpanded;
+            renderFilters();
+        }
+
+        function renderFilters() {
+            const tabItems = getResolvedTabItems(activeTab);
+
+            // 상태/사용자 필터 칩
+            const statusCounts = {};
+            tabItems.forEach(it => {
+                const st = (it.status || 'Me').trim() || 'Me';
+                statusCounts[st] = (statusCounts[st] || 0) + 1;
+            });
+
+            const statusList = ['전체', ...Object.keys(statusCounts)];
+            if (!statusList.includes(activeStatusFilter)) {
+                activeStatusFilter = '전체';
+            }
+
+            const statusContainer = document.getElementById('statusFilterContainer');
+            statusContainer.innerHTML = statusList.map(st => {
+                const isSelected = activeStatusFilter === st;
+                const count = st === '전체' ? tabItems.length : (statusCounts[st] || 0);
+                return `
+                    <button onclick="selectStatusFilter('${escapeHtml(st)}')"
+                        class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+                            isSelected
+                                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
+                        }">
+                        ${escapeHtml(st)} (${count})
+                    </button>
+                `;
+            }).join('');
+
+            // 세부 카테고리 필터 칩
+            const subCounts = {};
+            tabItems.forEach(it => {
+                const sub = it.resolvedSubCategory || '미분류';
+                subCounts[sub] = (subCounts[sub] || 0) + 1;
+            });
+
+            const subList = ['전체', ...Object.keys(subCounts)];
+            if (!subList.includes(activeSubCategory)) {
+                activeSubCategory = '전체';
+            }
+
+            const MAX_VISIBLE_SUBS = 8;
+            const hasMoreSubs = subList.length > MAX_VISIBLE_SUBS;
+            const visibleSubs = (!isSubCategoryExpanded && hasMoreSubs)
+                ? subList.slice(0, MAX_VISIBLE_SUBS)
+                : subList;
+
+            const subContainer = document.getElementById('subCategoryFilterContainer');
+            const subChipsHtml = visibleSubs.map(sub => {
+                const isSelected = activeSubCategory === sub;
+                const count = sub === '전체' ? tabItems.length : (subCounts[sub] || 0);
+                return `
+                    <button onclick="selectSubCategory('${escapeHtml(sub)}')"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition ${
+                            isSelected
+                                ? 'bg-indigo-600 text-white'
+                                : 'bg-indigo-50/80 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300'
+                        }">
+                        ${escapeHtml(sub)} <span class="opacity-80">${count}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const toggleBtnHtml = hasMoreSubs
+                ? `<button onclick="toggleSubCategoryExpand()"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap bg-slate-200/80 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+                        ${isSubCategoryExpanded ? '접기 ▲' : `+${subList.length - MAX_VISIBLE_SUBS}개 더보기 ▼`}
+                   </button>`
+                : '';
+
+            subContainer.innerHTML = subChipsHtml + toggleBtnHtml;
+        }
+
+        function selectStatusFilter(status) {
+            activeStatusFilter = status;
+            renderItems();
+        }
+
+        function selectSubCategory(sub) {
+            activeSubCategory = sub;
+            renderItems();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('searchInput');
+            if (input) input.value = '';
+            renderItems();
+        }
+
+        function getFilteredAndSortedItems() {
+            const tabItems = getResolvedTabItems(activeTab);
+            const activeOnly = document.getElementById('activeOnlyToggle')?.checked || false;
+            const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+            const sortBy = document.getElementById('sortSelect')?.value || 'sheet';
+
+            const filtered = tabItems.filter(it => {
+                if (activeOnly && (it.status === '판매' || it.status === '폐기')) {
+                    return false;
+                }
+                if (activeStatusFilter !== '전체') {
+                    const st = (it.status || 'Me').trim() || 'Me';
+                    if (st !== activeStatusFilter) return false;
+                }
+                if (activeSubCategory !== '전체') {
+                    if ((it.resolvedSubCategory || '미분류') !== activeSubCategory) return false;
+                }
+                if (query) {
+                    const hay = `${it.name || ''} ${it.detail || ''} ${it.vendor || ''} ${it.resolvedSubCategory || ''} ${it.status || ''}`.toLowerCase();
+                    if (!hay.includes(query)) return false;
+                }
+                return true;
+            });
+
+            const sorted = [...filtered];
+            if (sortBy === 'newest') {
+                sorted.sort((a, b) => (b.date || '').localeCompare(a.date || '') || a._sheetIndex - b._sheetIndex);
+            } else if (sortBy === 'oldest') {
+                sorted.sort((a, b) => (a.date || '').localeCompare(b.date || '') || a._sheetIndex - b._sheetIndex);
+            } else if (sortBy === 'priceDesc') {
+                sorted.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+            } else if (sortBy === 'priceAsc') {
+                sorted.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+            } else {
+                sorted.sort((a, b) => a._sheetIndex - b._sheetIndex);
+            }
+
+            return { tabTotalCount: tabItems.length, filteredItems: sorted };
+        }
+
+        function renderItems() {
+            const searchInput = document.getElementById('searchInput');
+            const clearBtn = document.getElementById('clearSearchBtn');
+            if (searchInput && clearBtn) {
+                clearBtn.classList.toggle('hidden', !searchInput.value.trim());
+            }
+
+            const { tabTotalCount, filteredItems } = getFilteredAndSortedItems();
+
+            // 요약 카드 갱신 (제거된 경우 안전하게 건너뜀)
+            const statCountEl = document.getElementById('statCount');
+            if (statCountEl) {
+                statCountEl.textContent = `${filteredItems.length}개`;
+            }
+            const statFilteredSubEl = document.getElementById('statFilteredSub');
+            if (statFilteredSubEl) {
+                statFilteredSubEl.textContent = `탭 전체 ${tabTotalCount}개 중`;
+            }
+
+            // 리스트 카드 렌더링
+            const listContainer = document.getElementById('itemsListContainer');
+            if (filteredItems.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center">
+                        <p class="text-sm font-bold text-slate-700 dark:text-slate-200">조건에 맞는 품목이 없습니다.</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">필터나 검색어를 변경하거나 새 품목을 추가해 보세요.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listContainer.innerHTML = filteredItems.map(it => {
+                const stMeta = getStatusMeta(it.status);
+                const tenureText = it.tenureYears !== null ? `${it.tenureYears.toFixed(1)}년` : '-';
+                return `
+                    <article onclick="openItemModal('${escapeHtml(it.id)}')"
+                        class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-600 rounded-2xl p-4 shadow-xs transition cursor-pointer active:scale-[0.99]">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                                        ${escapeHtml(it.resolvedSubCategory || '미분류')}
+                                    </span>
+                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${stMeta.cls}">
+                                        ${escapeHtml(stMeta.label)}
+                                    </span>
+                                    ${it.date ? `<span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">${escapeHtml(it.date)}</span>` : ''}
+                                    <span class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">· ${tenureText}</span>
+                                </div>
+                                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white leading-snug break-words">
+                                    ${escapeHtml(it.name)}
+                                </h3>
+                                ${it.detail ? `<p class="text-xs text-slate-600 dark:text-slate-400 mt-1 line-clamp-2">${escapeHtml(it.detail)}</p>` : ''}
+                            </div>
+
+                            <div class="text-right shrink-0">
+                                <p class="text-sm font-extrabold ${Number(it.price) < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}">
+                                    ${formatPrice(it.price)}
+                                </p>
+                                ${it.foreignPrice ? `<p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(it.foreignPrice)}</p>` : ''}
+                                ${it.vendor ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${escapeHtml(it.vendor)}</p>` : ''}
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 5. 품목 추가 / 수정 / 삭제 모달 제어
+        // =========================================================================
+        function updateFormSubCategoryDatalist() {
+            const selectedTab = document.getElementById('formTab').value || activeTab;
+            const subs = Array.from(new Set(
+                getResolvedTabItems(selectedTab).map(i => i.resolvedSubCategory).filter(s => s && s !== '미분류')
+            ));
+            const dl = document.getElementById('subCategorySuggestions');
+            if (dl) {
+                dl.innerHTML = subs.map(s => `<option value="${escapeHtml(s)}">`).join('');
+            }
+        }
+
+        function updateTenurePreview() {
+            const dVal = document.getElementById('formDate').value;
+            const years = calculateTenureYears(dVal);
+            const el = document.getElementById('previewTenure');
+            if (el) {
+                el.textContent = years !== null ? `보유 ${years.toFixed(1)}년` : '보유 -';
+            }
+        }
+
+        function openItemModal(itemId = null) {
+            const modal = document.getElementById('itemModal');
+            const tabSelect = document.getElementById('formTab');
+            tabSelect.innerHTML = tabs.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+
+            if (itemId) {
+                const target = items.find(i => i.id === itemId);
+                if (!target) return;
+
+                document.getElementById('itemModalTitle').textContent = '품목 수정';
+                document.getElementById('itemModalTabBadge').textContent = target.tab;
+                document.getElementById('editItemId').value = target.id;
+                tabSelect.value = target.tab;
+                document.getElementById('formDate').value = target.date || '';
+                document.getElementById('formSubCategory').value = target.subCategory || '';
+                document.getElementById('formStatus').value = target.status || 'Me';
+                document.getElementById('formName').value = target.name || '';
+                document.getElementById('formPrice').value = target.price ?? 0;
+                document.getElementById('formForeignPrice').value = target.foreignPrice || '';
+                document.getElementById('formVendor').value = target.vendor || '';
+                document.getElementById('formDetail').value = target.detail || '';
+                document.getElementById('deleteItemBtn').classList.remove('hidden');
+            } else {
+                const todayStr = new Date().toISOString().slice(0, 10);
+                document.getElementById('itemModalTitle').textContent = '새 품목 등록';
+                document.getElementById('itemModalTabBadge').textContent = activeTab;
+                document.getElementById('editItemId').value = '';
+                tabSelect.value = activeTab;
+                document.getElementById('formDate').value = todayStr;
+                document.getElementById('formSubCategory').value = activeSubCategory !== '전체' ? activeSubCategory : '';
+                document.getElementById('formStatus').value = 'Me';
+                document.getElementById('formName').value = '';
+                document.getElementById('formPrice').value = '';
+                document.getElementById('formForeignPrice').value = '';
+                document.getElementById('formVendor').value = '';
+                document.getElementById('formDetail').value = '';
+                document.getElementById('deleteItemBtn').classList.add('hidden');
+            }
+
+            updateFormSubCategoryDatalist();
+            updateTenurePreview();
+            modal.classList.remove('hidden');
+        }
+
+        function closeItemModal() {
+            document.getElementById('itemModal').classList.add('hidden');
+        }
+
+        function saveItem(event) {
+            event.preventDefault();
+            const editId = document.getElementById('editItemId').value;
+            const tabVal = document.getElementById('formTab').value || activeTab;
+            const dateVal = document.getElementById('formDate').value;
+            const subVal = document.getElementById('formSubCategory').value.trim();
+            const statusVal = document.getElementById('formStatus').value.trim() || 'Me';
+            const nameVal = document.getElementById('formName').value.trim();
+            const priceVal = Number(document.getElementById('formPrice').value) || 0;
+            const foreignVal = document.getElementById('formForeignPrice').value.trim();
+            const vendorVal = document.getElementById('formVendor').value.trim();
+            const detailVal = document.getElementById('formDetail').value.trim();
+
+            if (!nameVal) {
+                showToast('품명을 입력해 주세요.');
+                return;
+            }
+
+            if (editId) {
+                const idx = items.findIndex(i => i.id === editId);
+                if (idx !== -1) {
+                    items[idx] = {
+                        ...items[idx],
+                        tab: tabVal,
+                        date: dateVal,
+                        subCategory: subVal,
+                        status: statusVal,
+                        name: nameVal,
+                        price: priceVal,
+                        foreignPrice: foreignVal,
+                        vendor: vendorVal,
+                        detail: detailVal
+                    };
+                }
+                showToast('품목이 수정되었습니다.');
+            } else {
+                const newItem = {
+                    id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                    tab: tabVal,
+                    date: dateVal,
+                    subCategory: subVal,
+                    status: statusVal,
+                    name: nameVal,
+                    price: priceVal,
+                    foreignPrice: foreignVal,
+                    vendor: vendorVal,
+                    detail: detailVal
+                };
+                items.push(newItem);
+                showToast('새 품목이 추가되었습니다.');
+            }
+
+            activeTab = tabVal;
+            saveDataToStorage();
+            closeItemModal();
+            renderApp();
+        }
+
+        function deleteCurrentItem() {
+            const editId = document.getElementById('editItemId').value;
+            if (!editId) return;
+            items = items.filter(i => i.id !== editId);
+            saveDataToStorage();
+            closeItemModal();
+            renderApp();
+            showToast('품목이 삭제되었습니다.');
+        }
+
+        // =========================================================================
+        // 6. 카테고리(탭) 관리 모달
+        // =========================================================================
+        function openTabModal() {
+            document.getElementById('newTabNameInput').value = '';
+            renderManageTabsList();
+            document.getElementById('tabModal').classList.remove('hidden');
+        }
+
+        function closeTabModal() {
+            document.getElementById('tabModal').classList.add('hidden');
+        }
+
+        function renderManageTabsList() {
+            const listEl = document.getElementById('manageTabsList');
+            listEl.innerHTML = tabs.map(t => {
+                const cnt = items.filter(i => i.tab === t).length;
+                const canDelete = tabs.length > 1 && cnt === 0;
+                return `
+                    <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-bold">${escapeHtml(t)}</span>
+                            <span class="text-xs text-slate-500 dark:text-slate-400">${cnt}개 품목</span>
+                        </div>
+                        ${canDelete
+                            ? `<button onclick="deleteTab('${escapeHtml(t)}')" class="text-xs font-bold text-rose-600 hover:underline">삭제</button>`
+                            : `<span class="text-[11px] text-slate-400">${cnt > 0 ? '품목 보유중' : '기본 탭'}</span>`
+                        }
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addNewTab() {
+            const input = document.getElementById('newTabNameInput');
+            const name = (input.value || '').trim();
+            if (!name) {
+                showToast('새 탭 이름을 입력해 주세요.');
+                return;
+            }
+            if (tabs.includes(name)) {
+                showToast('이미 존재하는 탭 이름입니다.');
+                return;
+            }
+            tabs.push(name);
+            activeTab = name;
+            saveDataToStorage();
+            input.value = '';
+            renderManageTabsList();
+            renderApp();
+            showToast(`'${name}' 탭이 추가되었습니다.`);
+        }
+
+        function deleteTab(name) {
+            if (tabs.length <= 1) return;
+            const hasItems = items.some(i => i.tab === name);
+            if (hasItems) {
+                showToast('품목이 남아 있는 탭은 삭제할 수 없습니다.');
+                return;
+            }
+            tabs = tabs.filter(t => t !== name);
+            if (activeTab === name) {
+                activeTab = tabs[0];
+            }
+            saveDataToStorage();
+            renderManageTabsList();
+            renderApp();
+            showToast(`'${name}' 탭이 삭제되었습니다.`);
+        }
+
+        // =========================================================================
+        // 7. 시트 연동(TSV 복사/붙여넣기, 중복 정리, CSV 내보내기, 초기화)
+        // =========================================================================
+        function openSyncModal() {
+            document.getElementById('syncCurrentTabLabel').textContent = activeTab;
+            document.getElementById('pasteTsvArea').value = '';
+            const savedUrl = localStorage.getItem(STORAGE_KEY_SCRIPT_URL) || '';
+            document.getElementById('appsScriptUrlInput').value = savedUrl;
+            document.getElementById('syncModal').classList.remove('hidden');
+        }
+
+        function closeSyncModal() {
+            document.getElementById('syncModal').classList.add('hidden');
+        }
+
+        function deduplicateCurrentTab() {
+            const beforeCount = items.filter(i => i.tab === activeTab).length;
+            const seen = new Set();
+            const nextItems = [];
+
+            items.forEach(it => {
+                if (it.tab !== activeTab) {
+                    nextItems.push(it);
+                    return;
+                }
+                const key = [
+                    (it.date || '').trim(),
+                    (it.subCategory || '').trim(),
+                    (it.name || '').trim(),
+                    Number(it.price) || 0,
+                    (it.status || 'Me').trim()
+                ].join('||');
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    nextItems.push(it);
+                }
+            });
+
+            items = nextItems;
+            const afterCount = items.filter(i => i.tab === activeTab).length;
+            saveDataToStorage();
+            renderApp();
+            showToast(`중복 정리 완료: ${beforeCount}개 → ${afterCount}개`);
+        }
+
+        function importFromPastedTsv() {
+            const raw = (document.getElementById('pasteTsvArea').value || '').trim();
+            if (!raw) {
+                showToast('붙여넣을 스프레드시트 내용이 없습니다.');
+                return;
+            }
+
+            const lines = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
+            const replaceExisting = document.getElementById('replaceTabOnPaste').checked;
+            const parsedNew = [];
+            let lastSub = '';
+
+            lines.forEach((line, idx) => {
+                const cols = line.split('\t').map(c => c.trim());
+                if (cols.length < 2) return;
+
+                // 헤더 행 자동 건너뛰기
+                if (idx === 0 && (cols[0] === '구매일' || cols[2] === '품명')) {
+                    return;
+                }
+
+                const dateStr = cols[0] || '';
+                const explicitSub = cols[1] || '';
+                if (explicitSub) lastSub = explicitSub;
+                const name = cols[2] || cols[1] || '';
+                if (!name) return;
+
+                const cleanPrice = Number(String(cols[3] || '0').replace(/[^-0-9.]/g, '')) || 0;
+                const foreignPrice = cols[4] || '';
+                const vendor = cols[6] || '';
+                const detail = cols[7] || '';
+                const status = cols[8] || 'Me';
+
+                parsedNew.push({
+                    id: 'imp_' + activeTab + '_' + Date.now() + '_' + idx,
+                    tab: activeTab,
+                    date: dateStr,
+                    subCategory: explicitSub || '',
+                    name: name,
+                    price: cleanPrice,
+                    foreignPrice: foreignPrice,
+                    vendor: vendor,
+                    detail: detail,
+                    status: status
+                });
+            });
+
+            if (parsedNew.length === 0) {
+                showToast('가져올 수 있는 유효한 품목 행을 찾지 못했습니다.');
+                return;
+            }
+
+            if (replaceExisting) {
+                items = items.filter(i => i.tab !== activeTab).concat(parsedNew);
+            } else {
+                items = items.concat(parsedNew);
+            }
+
+            saveDataToStorage();
+            renderApp();
+            closeSyncModal();
+            showToast(`${activeTab} 탭에 ${parsedNew.length}개 품목을 반영했습니다.`);
+        }
+
+        function copyTabToClipboardTsv() {
+            const tabItems = getResolvedTabItems(activeTab);
+            const header = ['구매일', '카테고리', '품명', '가격', '직구가격', '보유기간', '구매처', '상세/모델명', '상태'].join('\t');
+            const rows = tabItems.map(it => [
+                it.date || '',
+                it.subCategory || '',
+                it.name || '',
+                Number(it.price) || 0,
+                it.foreignPrice || '',
+                it.tenureYears !== null ? it.tenureYears.toFixed(1) : '',
+                it.vendor || '',
+                it.detail || '',
+                it.status || 'Me'
+            ].join('\t'));
+
+            const tsvText = [header, ...rows].join('\n');
+            const textarea = document.createElement('textarea');
+            textarea.value = tsvText;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(`${activeTab} 탭(${tabItems.length}개)이 시트 붙여넣기용으로 복사되었습니다.`);
+            } catch (err) {
+                showToast('복사에 실패했습니다.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function downloadCsv() {
+            const tabItems = getResolvedTabItems(activeTab);
+            const header = ['구매일', '카테고리', '품명', '가격', '직구가격', '보유기간', '구매처', '상세/모델명', '상태'];
+            const escapeCsvCell = (val) => {
+                const s = String(val ?? '');
+                if (/[",\n\r]/.test(s)) {
+                    return `"${s.replace(/"/g, '""')}"`;
+                }
+                return s;
+            };
+
+            const lines = [
+                header.map(escapeCsvCell).join(','),
+                ...tabItems.map(it => [
+                    it.date || '',
+                    it.subCategory || '',
+                    it.name || '',
+                    Number(it.price) || 0,
+                    it.foreignPrice || '',
+                    it.tenureYears !== null ? it.tenureYears.toFixed(1) : '',
+                    it.vendor || '',
+                    it.detail || '',
+                    it.status || 'Me'
+                ].map(escapeCsvCell).join(','))
+            ];
+
+            const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `GOODS_${activeTab}_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`${activeTab} CSV 파일을 다운로드했습니다.`);
+        }
+
+        function resetToDefaultData() {
+            tabs = [...DEFAULT_TABS];
+            items = [...DEFAULT_ITEMS];
+            activeTab = '컴퓨터';
+            activeSubCategory = '전체';
+            activeStatusFilter = '전체';
+            saveDataToStorage();
+            renderApp();
+            closeSyncModal();
+            showToast('초기 데이터로 복원되었습니다.');
+        }
+
+        function saveAppsScriptUrl() {
+            const url = (document.getElementById('appsScriptUrlInput').value || '').trim();
+            if (!url.startsWith('https://script.google.com/')) {
+                showToast('올바른 Google Apps Script 웹 앱 URL(https://script.google.com/...)을 입력해 주세요.');
+                return;
+            }
+            localStorage.setItem(STORAGE_KEY_SCRIPT_URL, url);
+            document.getElementById('scriptSyncStatusText').textContent = '웹 앱 URL이 저장되었습니다. 이제 불러오기 및 반영이 가능합니다.';
+            showToast('Google Apps Script 웹 앱 URL이 저장되었습니다.');
+        }
+
+        function copyAppsScriptTemplate() {
+            const scriptCode = `const HEADER = ['구매일', '카테고리', '품명', '가격', '직구가격', '보유기간', '구매처', '상세/모델명', '상태'];
+
+function doGet(e) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheets = ss.getSheets();
+    const tabNames = [];
+    const items = [];
+
+    sheets.forEach(sh => {
+      const tabName = sh.getName();
+      tabNames.push(tabName);
+      const lastRow = sh.getLastRow();
+      if (lastRow < 2) return;
+      const rows = sh.getRange(2, 1, lastRow - 1, 9).getValues();
+      rows.forEach((r, idx) => {
+        const name = String(r[2] || '').trim();
+        if (!name) return;
+        let dateStr = '';
+        if (Object.prototype.toString.call(r[0]) === '[object Date]' && !isNaN(r[0])) {
+          dateStr = Utilities.formatDate(r[0], Session.getScriptTimeZone(), 'yyyy-MM-dd');
+        } else {
+          dateStr = String(r[0] || '').trim();
+        }
+        items.push({
+          id: tabName + '_' + (idx + 2),
+          tab: tabName,
+          date: dateStr,
+          subCategory: String(r[1] || '').trim(),
+          name: name,
+          price: Number(String(r[3] || 0).replace(/[^-0-9.]/g, '')) || 0,
+          foreignPrice: String(r[4] || '').trim(),
+          vendor: String(r[6] || '').trim(),
+          detail: String(r[7] || '').trim(),
+          status: String(r[8] || 'Me').trim() || 'Me'
+        });
+      });
+    });
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true, tabs: tabNames, items: items }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doPost(e) {
+  try {
+    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
+    const body = JSON.parse(raw);
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const targetTabs = Array.isArray(body.tabs) && body.tabs.length > 0 ? body.tabs : ['컴퓨터'];
+    const incomingItems = Array.isArray(body.items) ? body.items : [];
+
+    targetTabs.forEach(tabName => {
+      if (!tabName) return;
+      let sh = ss.getSheetByName(tabName);
+      if (!sh) sh = ss.insertSheet(tabName);
+
+      const tabRows = incomingItems.filter(it => it.tab === tabName);
+      sh.clearContents();
+      sh.getRange(1, 1, 1, HEADER.length).setValues([HEADER]);
+
+      if (tabRows.length > 0) {
+        const values = tabRows.map(it => {
+          let tenure = '';
+          if (it.date) {
+            const d = new Date(it.date);
+            if (!isNaN(d.getTime())) {
+              const years = Math.max(0, ((new Date() - d) / (1000 * 60 * 60 * 24)) / 365.25);
+              tenure = (Math.round(years * 10) / 10).toFixed(1);
+            }
+          }
+          return [
+            it.date || '',
+            it.subCategory || '',
+            it.name || '',
+            Number(it.price) || 0,
+            it.foreignPrice || '',
+            tenure,
+            it.vendor || '',
+            it.detail || '',
+            it.status || 'Me'
+          ];
+        });
+        sh.getRange(2, 1, values.length, HEADER.length).setValues(values);
+      }
+    });
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = scriptCode;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('GOODS 시트용 Apps Script 코드가 복사되었습니다.');
+            } catch (err) {
+                showToast('코드 복사에 실패했습니다.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        async function pullFromGoogleSheet() {
+            const url = (localStorage.getItem(STORAGE_KEY_SCRIPT_URL) || document.getElementById('appsScriptUrlInput').value || '').trim();
+            if (!url) {
+                showToast('먼저 Google Apps Script 웹 앱 URL을 입력하고 저장해 주세요.');
+                return;
+            }
+            localStorage.setItem(STORAGE_KEY_SCRIPT_URL, url);
+            document.getElementById('scriptSyncStatusText').textContent = '시트에서 데이터를 불러오는 중...';
+
+            try {
+                const res = await fetch(url, { method: 'GET' });
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status} 응답 오류 (배포 권한 '모든 사용자' 여부 확인)`);
+                }
+                const text = await res.text();
+                let data = null;
+                try {
+                    data = JSON.parse(text);
+                } catch (parseErr) {
+                    throw new Error('JSON 응답이 아닙니다. 웹 앱 액세스 권한을 모든 사용자로 배포했는지 새 탭에서 URL을 열어 확인해 주세요.');
+                }
+                if (!data || !data.ok) {
+                    throw new Error((data && data.error) || '시트 응답 오류');
+                }
+
+                if (Array.isArray(data.tabs) && data.tabs.length > 0) {
+                    tabs = data.tabs;
+                }
+                if (Array.isArray(data.items)) {
+                    items = data.items;
+                }
+                if (!tabs.includes(activeTab)) {
+                    activeTab = tabs[0] || '컴퓨터';
+                }
+
+                saveDataToStorage();
+                renderApp();
+                const computerCount = items.filter(i => i.tab === '컴퓨터').length;
+                lastPulledCount = items.length;
+                document.getElementById('scriptSyncStatusText').textContent = `시트 불러오기 완료: 전체 ${items.length}개 (컴퓨터 탭 ${computerCount}개)`;
+                closeSyncModal();
+                showToast(`시트에서 ${items.length}개 품목을 불러왔습니다. (컴퓨터 ${computerCount}개)`);
+            } catch (err) {
+                document.getElementById('scriptSyncStatusText').textContent = `불러오기 실패: ${err.message}`;
+                showToast('시트 불러오기에 실패했습니다. 배포 권한과 URL을 확인해 주세요.');
+            }
+        }
+
+        async function pushToGoogleSheet() {
+            const url = (localStorage.getItem(STORAGE_KEY_SCRIPT_URL) || document.getElementById('appsScriptUrlInput').value || '').trim();
+            if (!url) {
+                showToast('먼저 Google Apps Script 웹 앱 URL을 입력하고 저장해 주세요.');
+                return;
+            }
+            localStorage.setItem(STORAGE_KEY_SCRIPT_URL, url);
+            document.getElementById('scriptSyncStatusText').textContent = '앱 변경사항을 시트에 반영하는 중...';
+
+            try {
+                await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ tabs: tabs, items: items })
+                });
+                document.getElementById('scriptSyncStatusText').textContent = `시트에 반영 요청 완료 (${items.length}개 품목 전송됨)`;
+                showToast('현재 앱의 변경사항을 GOODS 시트에 반영했습니다.');
+            } catch (err) {
+                document.getElementById('scriptSyncStatusText').textContent = `반영 실패: ${err.message}`;
+                showToast('시트 반영 중 오류가 발생했습니다.');
+            }
+        }
+
+        // =========================================================================
+        // 9. 유틸리티 (XSS 방지 & 토스트 알림)
+        // =========================================================================
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        let toastTimeout = null;
+        function showToast(message) {
+            const box = document.getElementById('toastBox');
+            const msgEl = document.getElementById('toastMessage');
+            msgEl.textContent = message;
+
+            box.classList.remove('opacity-0', '-translate-y-2');
+            box.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.remove('opacity-100', 'translate-y-0');
+                box.classList.add('opacity-0', '-translate-y-2');
+            }, 2600);
+        }
+
+        // 앱 시작
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+    </script>
+</body>
+</html>
