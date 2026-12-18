@@ -1,6 +1,8 @@
 {
+  "id": "./index.html",
   "name": "GOODS 자산 관리",
   "short_name": "GOODS",
+  "lang": "ko",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -17,7 +19,13 @@
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
