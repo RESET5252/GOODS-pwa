@@ -80,6 +80,13 @@
                         <span class="hidden sm:inline">시트 연동</span>
                     </button>
 
+                    <!-- 전체화면 토글 (주소창·하단 바 숨기기, 지원하는 브라우저에서만 표시) -->
+                    <button onclick="toggleFullscreen()" id="fullscreenBtn" class="hidden p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition" title="전체화면 (주소창 숨기기)">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+                        </svg>
+                    </button>
+
                     <!-- 다크모드 토글 -->
                     <button onclick="toggleDarkMode()" id="themeToggleBtn" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition" title="화면 테마 변경">
                         <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -655,6 +662,35 @@
             }
 
             renderApp();
+            initFullscreenButton();
+        }
+
+        // 전체화면 토글: 브라우저 탭에서도 주소창과 하단 시스템 바를 숨김 (안드로이드 크롬 등)
+        function toggleFullscreen() {
+            const el = document.documentElement;
+            try {
+                if (document.fullscreenElement) {
+                    document.exitFullscreen();
+                } else if (el.requestFullscreen) {
+                    const p = el.requestFullscreen({ navigationUI: 'hide' });
+                    if (p && p.catch) {
+                        p.catch(() => showToast('이 브라우저에서는 전체화면을 사용할 수 없습니다.'));
+                    }
+                }
+            } catch (e) {
+                showToast('이 브라우저에서는 전체화면을 사용할 수 없습니다.');
+            }
+        }
+
+        function initFullscreenButton() {
+            const btn = document.getElementById('fullscreenBtn');
+            if (!btn) return;
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            const supported = !!document.documentElement.requestFullscreen && document.fullscreenEnabled !== false;
+            // 앱으로 설치되어 이미 주소창이 없거나, 전체화면을 지원하지 않는 환경(아이폰 등)에서는 숨김
+            if (supported && !isStandalone) {
+                btn.classList.remove('hidden');
+            }
         }
 
         function toggleDarkMode() {
