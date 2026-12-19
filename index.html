@@ -137,7 +137,7 @@
                     <!-- 동적 생성 -->
                 </div>
                 <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer shrink-0 select-none">
-                    <input type="checkbox" id="activeOnlyToggle" onchange="renderApp()" class="rounded text-indigo-600 focus:ring-indigo-500">
+                    <input type="checkbox" id="activeOnlyToggle" checked autocomplete="off" onchange="renderApp()" class="rounded text-indigo-600 focus:ring-indigo-500">
                     <span>판매·폐기 제외</span>
                 </label>
             </div>
@@ -926,7 +926,9 @@
 
         function getFilteredAndSortedItems() {
             const tabItems = getResolvedTabItems(activeTab);
-            const activeOnly = document.getElementById('activeOnlyToggle')?.checked || false;
+            // 기본값: 판매·폐기 제외(체크됨). 토글을 해제하면 전체 목록 표시.
+            const activeOnlyEl = document.getElementById('activeOnlyToggle');
+            const activeOnly = activeOnlyEl ? activeOnlyEl.checked : true;
             const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
             const sortBy = document.getElementById('sortSelect')?.value || 'sheet';
 
