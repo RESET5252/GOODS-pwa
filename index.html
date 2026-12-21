@@ -131,14 +131,14 @@
                 </select>
             </div>
 
-            <!-- 상태/사용자 필터 칩 & 판매/폐기 제외 토글 -->
+            <!-- 상태/사용자 필터 칩 & 처분 제외 토글 -->
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1" id="statusFilterContainer">
                     <!-- 동적 생성 -->
                 </div>
                 <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer shrink-0 select-none">
                     <input type="checkbox" id="activeOnlyToggle" checked autocomplete="off" onchange="renderApp()" class="rounded text-indigo-600 focus:ring-indigo-500">
-                    <span>판매·폐기 제외</span>
+                    <span>처분 제외</span>
                 </label>
             </div>
 
@@ -219,8 +219,7 @@
                             <option value="장인">
                             <option value="와이프">
                             <option value="보관">
-                            <option value="판매">
-                            <option value="폐기">
+                            <option value="처분">
                         </datalist>
                     </div>
                 </div>
@@ -457,13 +456,13 @@
         const DEFAULT_ITEMS = [
             // CPU (1~8)
             { id: 'c1', tab: '컴퓨터', date: '2026-03-16', subCategory: 'CPU', name: 'AMD 라이젠5 9600X (내장그래픽 O)', price: 180300, foreignPrice: '$120.20', vendor: '알리', detail: '쿠폰과 삼성 VISA카드 할인 ($159.2)', status: 'Me', note: '' },
-            { id: 'c2', tab: '컴퓨터', date: '2024-03-03', subCategory: '', name: 'AMD 라이젠5 7600 (내장그래픽 O)', price: 207783, foreignPrice: '', vendor: '티몬', detail: '230,870원 (카카오페이 10% 할인) 15만원에 중고 판매', status: '판매', note: '' },
+            { id: 'c2', tab: '컴퓨터', date: '2024-03-03', subCategory: '', name: 'AMD 라이젠5 7600 (내장그래픽 O)', price: 207783, foreignPrice: '', vendor: '티몬', detail: '230,870원 (카카오페이 10% 할인) 15만원에 중고 판매', status: '처분', note: '' },
             { id: 'c3', tab: '컴퓨터', date: '2023-03-13', subCategory: '', name: 'AMD 라이젠5 5700G (세잔느)', price: 204820, foreignPrice: '', vendor: '11마존', detail: '8코어, 16쓰레드, 3.8GHz, 4.6Hz(최대), 박스폐기', status: '장인', note: '' },
             { id: 'c4', tab: '컴퓨터', date: '2022-01-05', subCategory: '', name: '인텔 core i5-12400 (엘더레이크)', price: 258490, foreignPrice: '', vendor: '', detail: '6코어, 12쓰레드, 2.5GHz, 4.4Hz(최대)', status: '재이', note: '' },
             { id: 'c5', tab: '컴퓨터', date: '2021-01-07', subCategory: '', name: 'AMD 라이젠5 5600X (버어미어)', price: 362880, foreignPrice: '', vendor: '', detail: '6코어, 12쓰레드, 3.7GHz, 4.6Hz(최대), 박스폐기', status: '연경', note: '' },
-            { id: 'c6', tab: '컴퓨터', date: '2019-01-19', subCategory: '', name: 'AMD 라이젠5 2600 (피나클릿지)', price: 183490, foreignPrice: '', vendor: '', detail: '6코어, 12쓰레드, 3.4GHz', status: '판매', note: '' },
-            { id: 'c7', tab: '컴퓨터', date: '2013-03-21', subCategory: '', name: '인텔 core i5-3570 (아이비브릿지)', price: 239850, foreignPrice: '', vendor: '', detail: '정품, 24년 3월 폐기', status: '폐기', note: '' },
-            { id: 'c8', tab: '컴퓨터', date: '2013-01-04', subCategory: '', name: '인텔 셀러론 G550 (샌디브릿지)', price: 47000, foreignPrice: '', vendor: '', detail: '가성비 업무용', status: '판매', note: '' },
+            { id: 'c6', tab: '컴퓨터', date: '2019-01-19', subCategory: '', name: 'AMD 라이젠5 2600 (피나클릿지)', price: 183490, foreignPrice: '', vendor: '', detail: '6코어, 12쓰레드, 3.4GHz', status: '처분', note: '' },
+            { id: 'c7', tab: '컴퓨터', date: '2013-03-21', subCategory: '', name: '인텔 core i5-3570 (아이비브릿지)', price: 239850, foreignPrice: '', vendor: '', detail: '정품, 24년 3월 폐기', status: '처분', note: '' },
+            { id: 'c8', tab: '컴퓨터', date: '2013-01-04', subCategory: '', name: '인텔 셀러론 G550 (샌디브릿지)', price: 47000, foreignPrice: '', vendor: '', detail: '가성비 업무용', status: '처분', note: '' },
 
             // Board (9~14)
             { id: 'c9', tab: '컴퓨터', date: '2025-05-03', subCategory: 'Board', name: '미니 듀얼 와이파이 안테나', price: 2946, foreignPrice: '$2.06', vendor: '알리', detail: 'RP-SMA male-L (46mm 길이)', status: 'Me', note: '' },
@@ -471,7 +470,7 @@
             { id: 'c11', tab: '컴퓨터', date: '2023-03-20', subCategory: '', name: 'AsRock A520m-ITX ac', price: 179000, foreignPrice: '', vendor: '11번가', detail: '11번가 국내정품', status: '연경', note: '' },
             { id: 'c12', tab: '컴퓨터', date: '2022-01-05', subCategory: '', name: 'MSI B660M 박격포 WIFI DDR4', price: 205390, foreignPrice: '', vendor: '롯데온', detail: '허연경 국민카드 할인가', status: '재이', note: '' },
             { id: 'c13', tab: '컴퓨터', date: '2019-01-19', subCategory: '', name: 'MSI B450M 박격포', price: 121000, foreignPrice: '', vendor: '', detail: 'M-ATX(24.4X24.4cm)', status: '장인', note: '' },
-            { id: 'c14', tab: '컴퓨터', date: '2013-01-04', subCategory: '', name: 'AsRock B75M 에즈원', price: 72000, foreignPrice: '', vendor: '', detail: 'M-ATX(24.4X21.3cm), 24년 3월', status: '폐기', note: '' },
+            { id: 'c14', tab: '컴퓨터', date: '2013-01-04', subCategory: '', name: 'AsRock B75M 에즈원', price: 72000, foreignPrice: '', vendor: '', detail: 'M-ATX(24.4X21.3cm), 24년 3월', status: '처분', note: '' },
 
             // RAM (15~22)
             { id: 'c15', tab: '컴퓨터', date: '2026-03-23', subCategory: 'RAM', name: 'ESSENCORE KLEVV DDR5-6000 CL30 CRAS V RGB white 패키지 서린 32G', price: 596828, foreignPrice: '', vendor: '알리', detail: '16Gx2 (619,900원에서 TOSS페이 할인 적용) 44mm', status: 'Me', note: '' },
@@ -480,14 +479,14 @@
             { id: 'c18', tab: '컴퓨터', date: '2022-01-06', subCategory: '', name: '삼성전자 DDR4 8G PC4-21300', price: 42860, foreignPrice: '', vendor: '', detail: '장인어른 컴퓨터용 1개', status: '장인', note: '' },
             { id: 'c19', tab: '컴퓨터', date: '2019-11-19', subCategory: '', name: '삼성전자 DDR4 8G PC4-21300', price: 31500, foreignPrice: '', vendor: '', detail: '', status: '연경', note: '' },
             { id: 'c20', tab: '컴퓨터', date: '2019-01-19', subCategory: '', name: '삼성전자 DDR4 8G PC4-21300', price: 67600, foreignPrice: '', vendor: '', detail: '', status: '연경', note: '' },
-            { id: 'c21', tab: '컴퓨터', date: '2013-03-02', subCategory: '', name: '삼성전자 DDR3 4G PC3-12800', price: 33200, foreignPrice: '', vendor: '', detail: '램 추가 구매', status: '폐기', note: '' },
-            { id: 'c22', tab: '컴퓨터', date: '2013-01-04', subCategory: '', name: '삼성전자 DDR3 4G PC3-12800', price: 22000, foreignPrice: '', vendor: '', detail: '', status: '폐기', note: '' },
+            { id: 'c21', tab: '컴퓨터', date: '2013-03-02', subCategory: '', name: '삼성전자 DDR3 4G PC3-12800', price: 33200, foreignPrice: '', vendor: '', detail: '램 추가 구매', status: '처분', note: '' },
+            { id: 'c22', tab: '컴퓨터', date: '2013-01-04', subCategory: '', name: '삼성전자 DDR3 4G PC3-12800', price: 22000, foreignPrice: '', vendor: '', detail: '', status: '처분', note: '' },
 
             // VGA (23~27)
             { id: 'c23', tab: '컴퓨터', date: '2026-05-17', subCategory: 'VGA', name: 'ZOTAC GAMING 지포스 RTX 5070 Ti SOLID CORE OC D7 16GB', price: 1428860, foreignPrice: '', vendor: '지마켓', detail: '꼭멤버십(34,577원), 삼성링크 5,000원, 실구매가 134만원', status: 'Me', note: '' },
             { id: 'c24', tab: '컴퓨터', date: '2023-12-04', subCategory: '', name: 'ASUS DUAL 지포스 RTX4060ti 8G D6 8G', price: 479880, foreignPrice: '', vendor: '옥션(W)', detail: '농협카드, (227.2 x 49.6mm) 제조일 8월이나 12월 구매', status: '재이', note: '' },
-            { id: 'c25', tab: '컴퓨터', date: '2021-01-28', subCategory: '', name: '갤럭시 GALAXY 지포스 RTX3070 ex gamer OC D6 8GB', price: 950000, foreignPrice: '', vendor: '네이버', detail: '네이버페이 혜택(5만원), (316 x 59mm)', status: '판매', note: '' },
-            { id: 'c26', tab: '컴퓨터', date: '2020-05-06', subCategory: '', name: 'Zotac 게이밍 지포스 1660 super AMP d6 6G 백플레이트', price: 290740, foreignPrice: '', vendor: '11번가', detail: '', status: '판매', note: '' },
+            { id: 'c25', tab: '컴퓨터', date: '2021-01-28', subCategory: '', name: '갤럭시 GALAXY 지포스 RTX3070 ex gamer OC D6 8GB', price: 950000, foreignPrice: '', vendor: '네이버', detail: '네이버페이 혜택(5만원), (316 x 59mm)', status: '처분', note: '' },
+            { id: 'c26', tab: '컴퓨터', date: '2020-05-06', subCategory: '', name: 'Zotac 게이밍 지포스 1660 super AMP d6 6G 백플레이트', price: 290740, foreignPrice: '', vendor: '11번가', detail: '', status: '처분', note: '' },
             { id: 'c27', tab: '컴퓨터', date: '2013-03-19', subCategory: '', name: 'SAPPHIRE 라데온 HD 7850 OC D5 1GB Dual-X', price: 198960, foreignPrice: '', vendor: '', detail: '', status: '연경', note: '' },
 
             // 파워 (28~37)
@@ -495,12 +494,12 @@
             { id: 'c29', tab: '컴퓨터', date: '2026-05-24', subCategory: '', name: '커세어 PCIe 5.0 type-4 12VHPWR', price: 21000, foreignPrice: '', vendor: '컴퓨존', detail: '5070ti 체결용', status: 'Me', note: '' },
             { id: 'c30', tab: '컴퓨터', date: '2025-03-03', subCategory: '', name: '커스텀 케이블 (타오바오)', price: 20600, foreignPrice: '¥103', vendor: '타오바오', detail: 'SF750용 M/B, CPU, VGA, SATA', status: 'Me', note: '' },
             { id: 'c31', tab: '컴퓨터', date: '2023-12-03', subCategory: '', name: '커세어 SF750 ATX3.0', price: 246000, foreignPrice: '', vendor: '네이버(W)', detail: 'AS 7년 (30년 12월 만기)', status: 'Me', note: '' },
-            { id: 'c32', tab: '컴퓨터', date: '2023-03-20', subCategory: '', name: '마이크로닉스 compact SFX 300W 80plus GOLD', price: 58000, foreignPrice: '', vendor: '', detail: '무상 3년 (중고처분)', status: '판매', note: '' },
+            { id: 'c32', tab: '컴퓨터', date: '2023-03-20', subCategory: '', name: '마이크로닉스 compact SFX 300W 80plus GOLD', price: 58000, foreignPrice: '', vendor: '', detail: '무상 3년 (중고처분)', status: '처분', note: '' },
             { id: 'c33', tab: '컴퓨터', date: '2021-02-22', subCategory: '', name: '시소닉 direct MOD PCI-E 8(6+2)pin 16AWG', price: 28000, foreignPrice: '', vendor: '', detail: '시소닉 공식몰(케이블)', status: '재이', note: '' },
             { id: 'c34', tab: '컴퓨터', date: '2021-01-28', subCategory: '', name: '시소닉 FOCUS GOLD GX-750 full modular', price: 150500, foreignPrice: '', vendor: '', detail: 'AS 10년 (31년 1월 만기), 140(D)X150(W)X86(H)', status: '재이', note: '' },
             { id: 'c35', tab: '컴퓨터', date: '2019-08-24', subCategory: '', name: '마이크로닉스 classic II 500W +12V single rail 85+', price: 42000, foreignPrice: '', vendor: '', detail: 'Calson', status: '연경', note: '' },
             { id: 'c36', tab: '컴퓨터', date: '2019-01-19', subCategory: '', name: '마이크로닉스 classic II 600W +12V single rail 85+', price: 53500, foreignPrice: '', vendor: '', detail: '', status: '장인', note: '' },
-            { id: 'c37', tab: '컴퓨터', date: '2013-01-04', subCategory: '', name: 'POWEREX REX III 500W Triple V2.3', price: 42000, foreignPrice: '', vendor: '', detail: '고장 폐기', status: '폐기', note: '' },
+            { id: 'c37', tab: '컴퓨터', date: '2013-01-04', subCategory: '', name: 'POWEREX REX III 500W Triple V2.3', price: 42000, foreignPrice: '', vendor: '', detail: '고장 폐기', status: '처분', note: '' },
 
             // 케이스 (38~46)
             { id: 'c38', tab: '컴퓨터', date: '2026-03-22', subCategory: '케이스', name: 'LED strip', price: 14865, foreignPrice: '$9.91', vendor: '알리', detail: 'Phanteks CMBO (40cm x 2개), 5V to SM 3p 추가 구매', status: '보관', note: '' },
@@ -510,19 +509,19 @@
             { id: 'c42', tab: '컴퓨터', date: '2023-03-21', subCategory: '', name: '리안리 A4-H2O', price: 209000, foreignPrice: '', vendor: '', detail: '140(W)x326(D)x244(H), cpu55, VGA 길이322, 두께60', status: 'Me', note: '' },
             { id: 'c43', tab: '컴퓨터', date: '2022-01-11', subCategory: '', name: '앱코 NCORE 사일런티 (화이트)', price: 39000, foreignPrice: '', vendor: '', detail: '195(W)X392(H)X460(D), 쿨러 160mm, 팬1개', status: '장인', note: '' },
             { id: 'c44', tab: '컴퓨터', date: '2021-02-05', subCategory: '', name: '리안리 lancool2 mesh performance', price: 129000, foreignPrice: '', vendor: '', detail: '229(W)x478(D)x494(H), 쿨러 176, VGA 384, 26년 3월 폐기', status: '재이', note: '' },
-            { id: 'c45', tab: '컴퓨터', date: '2019-01-19', subCategory: '', name: '쿨러마스터 masterbox MB520 RGB 강화유리', price: 83000, foreignPrice: '', vendor: '', detail: '중고판매', status: '판매', note: '' },
-            { id: 'c46', tab: '컴퓨터', date: '2013-01-04', subCategory: '', name: 'GMC Y-10 퍼펙트 (미들타워)', price: 52400, foreignPrice: '', vendor: '', detail: '24년 3월', status: '폐기', note: '' },
+            { id: 'c45', tab: '컴퓨터', date: '2019-01-19', subCategory: '', name: '쿨러마스터 masterbox MB520 RGB 강화유리', price: 83000, foreignPrice: '', vendor: '', detail: '중고판매', status: '처분', note: '' },
+            { id: 'c46', tab: '컴퓨터', date: '2013-01-04', subCategory: '', name: 'GMC Y-10 퍼펙트 (미들타워)', price: 52400, foreignPrice: '', vendor: '', detail: '24년 3월', status: '처분', note: '' },
 
             // 쿨링 (47~57)
             { id: 'c47', tab: '컴퓨터', date: '2026-04-05', subCategory: '쿨링', name: 'Thermalright Peerless Assassin 120 SE ARGB V2', price: 30900, foreignPrice: '$20.60', vendor: '알리', detail: '155mm, 코인 15%, $3 알리쿠폰 적용', status: '재이', note: '' },
             { id: 'c48', tab: '컴퓨터', date: '2026-03-13', subCategory: '', name: 'Arctic p12 pro ARGB 3pack', price: 47250, foreignPrice: '', vendor: '롯데온', detail: '쿠폰 적용, 기본 제공 나사 매우 빡빡함', status: '재이', note: '' },
-            { id: 'c49', tab: '컴퓨터', date: '2025-09-20', subCategory: '', name: 'MASTERLIQUID 240 ATMOS Stealth (AS 5년)', price: 128666, foreignPrice: '', vendor: '알리', detail: '쿨러마스터 한국배송', status: '판매', note: '' },
+            { id: 'c49', tab: '컴퓨터', date: '2025-09-20', subCategory: '', name: 'MASTERLIQUID 240 ATMOS Stealth (AS 5년)', price: 128666, foreignPrice: '', vendor: '알리', detail: '쿨러마스터 한국배송', status: '처분', note: '' },
             { id: 'c50', tab: '컴퓨터', date: '2025-05-05', subCategory: '', name: 'NOCTUA NF-A4x20 PWM', price: 18760, foreignPrice: '', vendor: '지마켓', detail: '웰컴쿠폰 4,000원 사용 (배송비 3,000원 제외)', status: 'Me', note: '' },
             { id: 'c51', tab: '컴퓨터', date: '2025-01-20', subCategory: '', name: '3Rsys 빙하6 M.2 SSD 방열판(블랙)', price: 7200, foreignPrice: '', vendor: '컴퓨존', detail: '보드 후면 m.2 장착용', status: 'Me', note: '' },
             { id: 'c52', tab: '컴퓨터', date: '2024-03-08', subCategory: '', name: 'Thermalright ODYSSEY 100x100 방열패드', price: 14200, foreignPrice: '', vendor: '컴퓨존', detail: '30% 사용 후 보관중', status: '보관', note: '' },
             { id: 'c53', tab: '컴퓨터', date: '2024-03-04', subCategory: '', name: '아틱 MX-4 (4g)', price: 5900, foreignPrice: '', vendor: '컴퓨존', detail: '', status: '보관', note: '' },
-            { id: 'c54', tab: '컴퓨터', date: '2023-03-21', subCategory: '', name: '3rsys socoool SE240', price: 105000, foreignPrice: '', vendor: '', detail: '24년 1/12 교체, 25년 10/10 교체, 26년 2/26', status: '판매', note: '' },
-            { id: 'c55', tab: '컴퓨터', date: '2022-01-09', subCategory: '', name: 'Arctic MX-5 (4g)', price: 10070, foreignPrice: '', vendor: '', detail: '상분리 발생', status: '폐기', note: '' },
+            { id: 'c54', tab: '컴퓨터', date: '2023-03-21', subCategory: '', name: '3rsys socoool SE240', price: 105000, foreignPrice: '', vendor: '', detail: '24년 1/12 교체, 25년 10/10 교체, 26년 2/26', status: '처분', note: '' },
+            { id: 'c55', tab: '컴퓨터', date: '2022-01-09', subCategory: '', name: 'Arctic MX-5 (4g)', price: 10070, foreignPrice: '', vendor: '', detail: '상분리 발생', status: '처분', note: '' },
             { id: 'c56', tab: '컴퓨터', date: '2021-02-08', subCategory: '', name: '커세어 ML140 twin pack', price: 45470, foreignPrice: '', vendor: '컴퓨존', detail: '재이컴퓨터 상단', status: '재이', note: '' },
             { id: 'c57', tab: '컴퓨터', date: '2020-12-25', subCategory: '', name: '3rsys rc410', price: 35000, foreignPrice: '', vendor: '', detail: '153mm 높이 (폐기)', status: '재이', note: '' },
 
@@ -533,7 +532,7 @@
             { id: 'c61', tab: '컴퓨터', date: '2023-11-23', subCategory: '', name: '커세어 MP600 PRO lpx 블랙 2T', price: 121350, foreignPrice: '', vendor: '11마존', detail: '', status: '재이', note: '' },
             { id: 'c62', tab: '컴퓨터', date: '2023-11-20', subCategory: '', name: 'M.2 SSD 외장케이스', price: 17174, foreignPrice: '$12.18', vendor: '알리', detail: 'Essager 10G (발열심하고 속도 느림)', status: '보관', note: '' },
             { id: 'c63', tab: '컴퓨터', date: '2023-11-18', subCategory: '', name: 'M.2 NVME 확장기', price: 15432, foreignPrice: '$10.57', vendor: '알리', detail: 'M.2 NVME 확장기 NGFF M-Key PCIe4.0 SSD 확장 카드', status: '보관', note: '' },
-            { id: 'c64', tab: '컴퓨터', date: '2023-07-20', subCategory: '', name: '870 EVO 1T (SATA)', price: 66400, foreignPrice: '', vendor: '패넷', detail: '26년 3/1 중고판매(13만원)', status: '판매', note: '' },
+            { id: 'c64', tab: '컴퓨터', date: '2023-07-20', subCategory: '', name: '870 EVO 1T (SATA)', price: 66400, foreignPrice: '', vendor: '패넷', detail: '26년 3/1 중고판매(13만원)', status: '처분', note: '' },
             { id: 'c65', tab: '컴퓨터', date: '2023-03-14', subCategory: '', name: '970 EVO plus 2T', price: 139000, foreignPrice: '', vendor: '패넷', detail: '', status: 'Me', note: '' },
             { id: 'c66', tab: '컴퓨터', date: '2021-01-08', subCategory: '', name: 'pm981a 1T', price: 160000, foreignPrice: '', vendor: '네이버', detail: '네이버 혜택으로 약 145,000원에 구매', status: 'Me', note: '' },
             { id: 'c67', tab: '컴퓨터', date: '2018-11-05', subCategory: '', name: '840 EVO Series 500GB MZ-76E500B/KR', price: 99300, foreignPrice: '', vendor: '패넷', detail: '', status: '보관', note: '' },
@@ -594,8 +593,8 @@
             { id: 'c110', tab: '컴퓨터', date: '2023-05-16', subCategory: '', name: 'RAZER orochi v2', price: 49820, foreignPrice: '', vendor: '쿠팡', detail: '쿠팡 반환 최상상품', status: '와이프', note: '' },
             { id: 'c111', tab: '컴퓨터', date: '2022-03-01', subCategory: '', name: 'ASUS ROG KERIS WIRELESS', price: 59500, foreignPrice: '', vendor: '네이버', detail: '50% 할인가, 휠 불량으로 방치중', status: 'Me', note: '' },
             { id: 'c112', tab: '컴퓨터', date: '2017-12-31', subCategory: '', name: '로지텍 M590', price: 37800, foreignPrice: '', vendor: '', detail: '저소음, 103X64X40, 101g 회사에서 사용중', status: 'Me', note: '' },
-            { id: 'c113', tab: '컴퓨터', date: '2013-04-09', subCategory: '', name: '기가바이트 6980X', price: 36500, foreignPrice: '', vendor: '', detail: 'GIGABYTE GM-M6980X', status: '폐기', note: '' },
-            { id: 'c114', tab: '컴퓨터', date: '2013-01-16', subCategory: '', name: 'Microsoft Wireless mobile mouse 3500', price: 0, foreignPrice: '', vendor: '', detail: 'Explorer touch mouse', status: '폐기', note: '' },
+            { id: 'c113', tab: '컴퓨터', date: '2013-04-09', subCategory: '', name: '기가바이트 6980X', price: 36500, foreignPrice: '', vendor: '', detail: 'GIGABYTE GM-M6980X', status: '처분', note: '' },
+            { id: 'c114', tab: '컴퓨터', date: '2013-01-16', subCategory: '', name: 'Microsoft Wireless mobile mouse 3500', price: 0, foreignPrice: '', vendor: '', detail: 'Explorer touch mouse', status: '처분', note: '' },
 
             // S/W (115~128)
             { id: 'c115', tab: '컴퓨터', date: '2026-05-27', subCategory: 'S/W', name: '007 first light', price: -50000, foreignPrice: '', vendor: '퀘이사존', detail: '그래픽카드 쿠폰 5만원에 판매', status: 'Me', note: '' },
@@ -932,14 +931,14 @@
 
         function getFilteredAndSortedItems() {
             const tabItems = getResolvedTabItems(activeTab);
-            // 기본값: 판매·폐기 제외(체크됨). 토글을 해제하면 전체 목록 표시.
+            // 기본값: 처분 제외(체크됨). 토글을 해제하면 전체 목록 표시.
             const activeOnlyEl = document.getElementById('activeOnlyToggle');
             const activeOnly = activeOnlyEl ? activeOnlyEl.checked : true;
             const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
             const sortBy = document.getElementById('sortSelect')?.value || 'sheet';
 
             const filtered = tabItems.filter(it => {
-                if (activeOnly && (it.status === '판매' || it.status === '폐기')) {
+                if (activeOnly && (it.status === '처분' || it.status === '판매' || it.status === '폐기')) {
                     return false;
                 }
                 if (activeStatusFilter !== '전체') {
