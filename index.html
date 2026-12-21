@@ -743,19 +743,13 @@
 
         function getStatusMeta(status) {
             const s = (status || '').trim();
-            if (s === '판매') {
-                return { label: s, cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200' };
+            if (s === '처분' || s === '판매' || s === '폐기') {
+                return { label: '처분', cls: 'bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-500', dim: true };
             }
-            if (s === '폐기') {
-                return { label: s, cls: 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200' };
+            if (!s || s === 'Me' || s === '나') {
+                return { label: s || '나', cls: 'bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white' };
             }
-            if (s === '보관') {
-                return { label: s, cls: 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200' };
-            }
-            if (!s || s === 'Me') {
-                return { label: s || 'Me', cls: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200' };
-            }
-            return { label: s, cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200' };
+            return { label: s, cls: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' };
         }
 
         // 스프레드시트처럼 첫 행에만 세부카테고리가 있고 빈칸인 하위 행은 위 값을 상속
@@ -1019,7 +1013,7 @@
                 const tenureText = it.tenureYears !== null ? `${it.tenureYears.toFixed(1)}년` : '-';
                 return `
                     <article onclick="openItemModal(${jsArg(it.id)})"
-                        class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-600 rounded-2xl p-4 shadow-sm transition cursor-pointer active:scale-[0.99]">
+                        class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-600 rounded-2xl p-4 shadow-sm transition cursor-pointer active:scale-[0.99] ${stMeta.dim ? 'opacity-55' : ''}">
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
